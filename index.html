@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reel Market</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#0f1117;color:#e8e8ee}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:#171a23;border-bottom:1px solid #2a2e3b}
+h1{margin:0;font-size:20px;color:#ff6b6b}main{max-width:1000px;margin:20px auto;padding:0 16px}
+.card{background:#171a23;border:1px solid #2a2e3b;border-radius:10px;padding:16px;margin-bottom:16px}
+input,textarea,select{width:100%;padding:9px;margin:5px 0 10px;background:#0f1117;color:#fff;border:1px solid #333;border-radius:6px}
+button{background:#ff6b6b;color:#fff;border:0;padding:9px 14px;border-radius:6px;cursor:pointer;margin:2px}
+button.s{background:#2a2e3b}button.d{background:#8b2a2a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#171a23;border:1px solid #2a2e3b;border-radius:10px;padding:14px}.stat b{display:block;font-size:22px;color:#6bffb0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid #2a2e3b;text-align:left}
+video{width:100%;border-radius:6px;background:#000}.tag{font-size:12px;color:#9aa}small{color:#889}
+</style></head><body>
+<header><h1>🎬 Reel Market</h1><div id="nav"></div></header><main id="app"></main>
+<script>
+const FEE=0.05,$=s=>document.querySelector(s);
+let db=JSON.parse(localStorage.getItem('reel')||'null')||{
+ users:[{id:1,name:'Admin',email:'admin@reel.app',pass:'admin123',role:'admin'},
+ {id:2,name:'Mariama',email:'mariama@reel.app',pass:'demo123',role:'creator'},
+ {id:3,name:'Viewer',email:'viewer@reel.app',pass:'demo123',role:'viewer'}],
+ videos:[{id:1,owner:2,title:'Freetown Street Food Tour',desc:'Best eats in the city',price:5,tags:'food,travel',url:''}],
+ sales:[],nid:10};
+let me=JSON.parse(sessionStorage.getItem('me')||'null'),view='home',q='',files={};
+const save=()=>localStorage.setItem('reel',JSON.stringify(db));
+const U=id=>db.users.find(u=>u.id==id)||{name:'(deleted)'};
+const m=n=>'$'+n.toFixed(2),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function nav(){$('#nav').innerHTML=me?`${esc(me.name)} (${me.role}) <button class=s onclick="go('home')">Browse</button>
+${me.role=='creator'?'<button class=s onclick="go(\'dash\')">Dashboard</button>':''}
+${me.role=='viewer'?'<button class=s onclick="go(\'lib\')">My Library</button>':''}
+${me.role=='admin'?'<button class=s onclick="go(\'admin\')">Admin</button>':''}
+<button onclick="logout()">Logout</button>`:'<button onclick="go(\'login\')">Log in</button><button class=s onclick="go(\'reg\')">Register</button>'}
+function go(v){view=v;render()}
+function logout(){me=null;sessionStorage.removeItem('me');go('home')}
+function login(){const u=db.users.find(u=>u.email==$('#e').value.trim()&&u.pass==$('#p').value);
+ if(!u)return alert('Wrong email or password');me=u;sessionStorage.setItem('me',JSON.stringify(u));go(u.role=='admin'?'admin':u.role=='creator'?'dash':'home')}
+function register(){const e=$('#e').value.trim(),n=$('#n').value.trim(),p=$('#p').value;
+ if(!e||!n||p.length<4)return alert('Fill all fields (password 4+ chars)');
+ if(db.users.some(u=>u.email==e))return alert('Email already used');
+ const u={id:db.nid++,name:n,email:e,pass:p,role:$('#r').value};db.users.push(u);save();me=u;sessionStorage.setItem('me',JSON.stringify(u));go(u.role=='creator'?'dash':'home')}
+function upload(){const t=$('#t').value.trim(),pr=parseFloat($('#pr').value);
+ if(!t||isNaN(pr)||pr<0)return alert('Title and valid price required');
+ const id=db.nid++;const f=$('#f').files[0];if(f)files[id]=URL.createObjectURL(f);
+ db.videos.push({id,owner:me.id,title:t,desc:$('#d').value,price:pr,tags:$('#tg').value,url:$('#u').value.trim()});save();render()}
+function buy(id){if(!me)return go('login');if(me.role!='viewer')return alert('Only viewers can buy');
+ const v=db.videos.find(v=>v.id==id);if(db.sales.some(s=>s.video==id&&s.buyer==me.id))return;
+ if(!confirm(`Pay ${m(v.price)} (demo payment)?`))return;
+ db.sales.push({id:db.nid++,video:id,title:v.title,buyer:me.id,creator:v.owner,amount:v.price,fee:+(v.price*FEE).toFixed(2),date:new Date().toLocaleString()});save();render()}
+const owned=id=>me&&db.sales.some(s=>s.video==id&&s.buyer==me.id);
+function player(v){const src=files[v.id]||v.url;return src?`<video controls src="${esc(src)}"></video>`:'<small>(no playable file)</small>'}
+function vcard(v){const can=owned(v.id)||(me&&(me.role=='admin'||me.id==v.owner));
+ return `<div class=card><b>${esc(v.title)}</b><br><small>by ${esc(U(v.owner).name)}</small><p>${esc(v.desc)}</p><span class=tag>${esc(v.tags)}</span><br>
+ ${can?player(v):''}<p><b>${m(v.price)}</b> ${!can?`<button onclick="buy(${v.id})">Unlock</button>`:''}
+ ${me&&me.role=='admin'?`<button class=d onclick="delV(${v.id})">Remove</button>`:''}</p></div>`}
+function delV(id){if(confirm('Delete video?')){db.videos=db.videos.filter(v=>v.id!=id);save();render()}}
+function delU(id){if(confirm('Delete user and their videos?')){db.users=db.users.filter(u=>u.id!=id);db.videos=db.videos.filter(v=>v.owner!=id);save();render()}}
+function search(val){q=val.toLowerCase();list()}
+function list(){const r=db.videos.filter(v=>(v.title+v.tags+v.desc+U(v.owner).name).toLowerCase().includes(q));
+ $('#res').innerHTML=r.map(vcard).join('')||'<p>No videos found.</p>'}
+function render(){nav();const a=$('#app');
+ if(view=='login')a.innerHTML=`<div class=card><h2>Log in</h2><input id=e placeholder=Email><input id=p type=password placeholder=Password><button onclick=login()>Log in</button>
+ <p><small>Demo: admin@reel.app/admin123 · mariama@reel.app/demo123 · viewer@reel.app/demo123</small></p></div>`;
+ else if(view=='reg')a.innerHTML=`<div class=card><h2>Register</h2><input id=n placeholder=Name><input id=e placeholder=Email><input id=p type=password placeholder=Password>
+ <select id=r><option value=creator>Creator (upload &amp; earn)</option><option value=viewer>Viewer (watch &amp; buy)</option></select><button onclick=register()>Create account</button></div>`;
+ else if(view=='dash'&&me?.role=='creator'){const s=db.sales.filter(s=>s.creator==me.id),g=s.reduce((a,x)=>a+x.amount,0),f=s.reduce((a,x)=>a+x.fee,0);
+ a.innerHTML=`<div class=stats><div class=stat>Net earnings<b>${m(g-f)}</b></div><div class=stat>Gross sales<b>${m(g)}</b></div><div class=stat>Platform fee (5%)<b>${m(f)}</b></div><div class=stat>Videos<b>${db.videos.filter(v=>v.owner==me.id).length}</b></div></div>
+ <div class=card><h3>Upload video</h3><input id=t placeholder=Title><textarea id=d placeholder=Description></textarea><input id=pr type=number step=0.01 placeholder="Price / cost to watch (USD)">
+ <input id=tg placeholder="Tags (comma separated)"><label>Video file</label><input id=f type=file accept="video/*"><input id=u placeholder="...or video link (.mp4)"><button onclick=upload()>Upload</button>
+ <small>Files play until reload; use a link for permanent playback in this prototype.</small></div>
+ <h3>My videos</h3><div class=grid>${db.videos.filter(v=>v.owner==me.id).map(vcard).join('')}</div>
+ <h3>Sales history</h3><div class=card><table><tr><th>Date<th>Video<th>Amount<th>Fee<th>You get</tr>${s.map(x=>`<tr><td>${x.date}<td>${esc(x.title)}<td>${m(x.amount)}<td>${m(x.fee)}<td>${m(x.amount-x.fee)}`).join('')}</table></div>`}
+ else if(view=='lib'){const ids=db.sales.filter(s=>s.buyer==me.id).map(s=>s.video);a.innerHTML='<h2>My Library</h2><div class=grid>'+(db.videos.filter(v=>ids.includes(v.id)).map(vcard).join('')||'Nothing purchased yet.')+'</div>'}
+ else if(view=='admin'&&me?.role=='admin'){const g=db.sales.reduce((a,x)=>a+x.amount,0),f=db.sales.reduce((a,x)=>a+x.fee,0);
+ a.innerHTML=`<div class=stats><div class=stat>Admin commission (5%)<b>${m(f)}</b></div><div class=stat>Gross sales<b>${m(g)}</b></div><div class=stat>Owed to creators<b>${m(g-f)}</b></div><div class=stat>Users / Videos<b>${db.users.length} / ${db.videos.length}</b></div></div>
+ <h3>Users</h3><div class=card><table><tr><th>Name<th>Email<th>Role<th></tr>${db.users.map(u=>`<tr><td>${esc(u.name)}<td>${esc(u.email)}<td>${u.role}<td>${u.role!='admin'?`<button class=d onclick=delU(${u.id})>Remove</button>`:''}`).join('')}</table></div>
+ <h3>Videos</h3><div class=card><table><tr><th>Title<th>Creator<th>Price<th></tr>${db.videos.map(v=>`<tr><td>${esc(v.title)}<td>${esc(U(v.owner).name)}<td>${m(v.price)}<td><button class=d onclick=delV(${v.id})>Remove</button>`).join('')}</table></div>
+ <h3>All transactions</h3><div class=card><table><tr><th>Date<th>Video<th>Buyer<th>Creator<th>Amount<th>Admin 5%</tr>${db.sales.map(x=>`<tr><td>${x.date}<td>${esc(x.title)}<td>${esc(U(x.buyer).name)}<td>${esc(U(x.creator).name)}<td>${m(x.amount)}<td>${m(x.fee)}`).join('')}</table></div>`}
+ else{view='home';a.innerHTML=`<input placeholder="🔍 Search by title, topic or creator..." value="${esc(q)}" oninput="search(this.value)"><div id=res class=grid></div>`;list()}}
+render();
+</script></body></html>
