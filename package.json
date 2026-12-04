@@ -1,0 +1,9 @@
+{
+  "name": "contentmanagement",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix reel-market run dev",
+    "build": "npm --prefix reel-market run build",
+    "start": "npm --prefix reel-market run start"
+  }
+}

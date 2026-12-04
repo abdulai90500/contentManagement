@@ -1,13 +1,13 @@
 import './globals.css'
 import Link from 'next/link'
-import { currentProfile } from '@/lib/supabase'
+import { currentUser } from '@/lib/auth'
 import { signOut } from '@/lib/actions'
 
 export const metadata = { title: 'Reel Market', description: 'Creator video marketplace' }
 export const dynamic = 'force-dynamic'
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const me = await currentProfile()
+  const me = await currentUser()
   return (
     <html lang="en"><body>
       <header>

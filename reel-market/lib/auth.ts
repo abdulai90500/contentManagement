@@ -1,0 +1,53 @@
+import { scryptSync, randomBytes, timingSafeEqual, createHmac } from 'crypto'
+import { cookies } from 'next/headers'
+import { q } from './db'
+
+export type User = { id: string; email: string; full_name: string; role: 'admin' | 'creator' | 'viewer'; status: string }
+
+const COOKIE = 'rm_session'
+const MAX_AGE = 60 * 60 * 24 * 7
+
+export function hashPassword(pw: string) {
+  const salt = randomBytes(16).toString('hex')
+  return salt + ':' + scryptSync(pw, salt, 64).toString('hex')
+}
+export function verifyPassword(pw: string, stored: string) {
+  const [salt, hash] = stored.split(':')
+  if (!salt || !hash) return false
+  const a = Buffer.from(hash, 'hex'), b = scryptSync(pw, salt, 64)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+const secret = () => {
+  if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 16) throw new Error('AUTH_SECRET missing (16+ chars) in .env.local')
+  return process.env.AUTH_SECRET
+}
+const sign = (p: string) => createHmac('sha256', secret()).update(p).digest('hex')
+
+export async function createSession(userId: string) {
+  const payload = `${userId}.${Math.floor(Date.now() / 1000) + MAX_AGE}`
+  ;(await cookies()).set(COOKIE, `${payload}.${sign(payload)}`, {
+    httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: MAX_AGE,
+  })
+}
+export async function destroySession() { (await cookies()).delete(COOKIE) }
+
+// Returns the logged-in, active user or null. Suspended users are treated as logged out.
+export async function currentUser(): Promise<User | null> {
+  const token = (await cookies()).get(COOKIE)?.value
+  if (!token) return null
+  const i = token.lastIndexOf('.')
+  const payload = token.slice(0, i), sig = token.slice(i + 1)
+  const expected = sign(payload)
+  if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null
+  const [id, exp] = payload.split('.')
+  if (Number(exp) < Date.now() / 1000) return null
+  const rows = await q<User>('select id,email,full_name,role,status from users where id=$1', [id])
+  return rows[0]?.status === 'active' ? rows[0] : null
+}
+
+export async function requireRole(...roles: User['role'][]) {
+  const u = await currentUser()
+  if (!u || !roles.includes(u.role)) throw new Error('Forbidden')
+  return u
+}

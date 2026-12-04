@@ -3,3 +3,5 @@ node_modules
 .env.local
 install.log
 tsconfig.tsbuildinfo
+.storage
+.env*.local
