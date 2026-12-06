@@ -6,13 +6,13 @@ import { randomUUID } from 'crypto'
 
 // Storage adapter. Local disk for development (files live in ./.storage, never served statically).
 // For production replace saveFile/serveFile with Cloudflare R2 / S3 (signed URLs); callers don't change.
-export type Bucket = 'videos' | 'previews' | 'thumbnails'
+export type Bucket = 'videos' | 'previews' | 'thumbnails' | 'avatars'
 const ROOT = path.join(process.cwd(), '.storage')
 export const filePath = (b: Bucket, name: string) => path.join(ROOT, b, path.basename(name))
 
 export async function saveFile(bucket: Bucket, file: FormDataEntryValue | null): Promise<string | null> {
   if (!(file instanceof File) || file.size === 0) return null
-  const ok = bucket === 'thumbnails' ? file.type.startsWith('image/') : file.type.startsWith('video/')
+  const ok = bucket === 'thumbnails' || bucket === 'avatars' ? file.type.startsWith('image/') : file.type.startsWith('video/')
   if (!ok) throw new Error(`Invalid file type for ${bucket}`)
   const name = `${randomUUID()}-${file.name.replace(/[^\w.-]/g, '_')}`
   await mkdir(path.join(ROOT, bucket), { recursive: true })

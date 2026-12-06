@@ -149,3 +149,46 @@ begin update videos set views = views + 1 where id = new.video_id; return new; e
 drop trigger if exists on_view on video_views;
 -- ---
 create trigger on_view after insert on video_views for each row execute function bump_views();
+
+-- ---
+alter table users add column if not exists creator_type text check (creator_type in ('content_creator','movie','youtuber'));
+-- ---
+alter table users add column if not exists nin text;
+-- ---
+alter table users add column if not exists channel_url text;
+-- ---
+create unique index if not exists users_nin_unique on users(nin) where nin is not null;
+-- ---
+create table if not exists likes (
+  video_id uuid not null references videos on delete cascade,
+  user_id uuid not null references users on delete cascade,
+  created_at timestamptz default now(),
+  primary key (video_id, user_id)
+);
+-- ---
+create table if not exists comments (
+  id uuid primary key default gen_random_uuid(),
+  video_id uuid not null references videos on delete cascade,
+  user_id uuid not null references users on delete cascade,
+  body text not null check (char_length(body) between 1 and 1000),
+  created_at timestamptz default now()
+);
+-- ---
+create index if not exists comments_video_idx on comments(video_id, created_at desc);
+
+-- ---
+update settings set value='0.03' where key='commission_rate';
+-- ---
+create table if not exists password_resets (
+  token_hash text primary key,
+  user_id uuid not null references users on delete cascade,
+  expires_at timestamptz not null,
+  used boolean not null default false
+);
+
+-- ---
+alter table users add column if not exists username text;
+-- ---
+create unique index if not exists users_username_unique on users(lower(username)) where username is not null;
+-- ---
+alter table users add column if not exists photo_file text;
