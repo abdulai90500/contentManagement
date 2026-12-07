@@ -1,4 +1,5 @@
 import { signIn } from '@/lib/actions'
+import PasswordInput from '@/app/components/PasswordInput'
 
 export default function SplitLogin({ error, msg }: { error?: string; msg?: string }) {
   return (
@@ -17,7 +18,7 @@ export default function SplitLogin({ error, msg }: { error?: string; msg?: strin
           {error && <p className="err">{error}</p>}
           {msg && <p style={{ color: '#6bffb0' }}>{msg}</p>}
           <input name="email" placeholder="Email or username" required />
-          <input name="password" type="password" placeholder="Password" required />
+          <PasswordInput name="password" placeholder="Password" />
           <button style={{ width: '100%' }}>Log in</button>
           <p style={{ textAlign: 'center', marginBottom: 0 }}>
             <small><a href="/forgot-password">Forgot password?</a> · <a href="/register">Create account</a></small>

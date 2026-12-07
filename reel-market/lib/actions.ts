@@ -40,6 +40,7 @@ async function createUser(f: FormData, allowAdmin: boolean): Promise<string> {
 export async function signUp(f: FormData) {
   const type = s(f, 'type')
   const back = '/register?type=' + (type === 'admin' ? 'viewer' : type)
+  if (s(f, 'password') !== s(f, 'confirm_password')) fail(back, 'Passwords do not match')
   let id = ''
   try { id = await createUser(f, false) } catch (e) { fail(back, e) }
   await createSession(id)
@@ -87,6 +88,7 @@ export async function requestReset(f: FormData) {
 export async function resetPassword(f: FormData) {
   const token = s(f, 'token'), password = s(f, 'password')
   if (password.length < 8) fail('/reset-password?token=' + token, 'Password must be 8+ characters')
+  if (password !== s(f, 'confirm_password')) fail('/reset-password?token=' + token, 'Passwords do not match')
   const [r] = await q('update password_resets set used=true where token_hash=$1 and used=false and expires_at>now() returning user_id', [sha(token)])
   if (!r) fail('/reset-password?token=' + token, 'This reset link is invalid or expired')
   await q('update users set password_hash=$1 where id=$2', [hashPassword(password), r.user_id])
