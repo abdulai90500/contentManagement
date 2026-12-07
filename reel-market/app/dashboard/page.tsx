@@ -3,6 +3,21 @@ import { q, commissionRate, pct } from '@/lib/db'
 import { requireRole } from '@/lib/auth'
 import { requestWithdrawal } from '@/lib/actions'
 import { money as $ } from '@/lib/money'
+import { BarChart, HorizontalBars } from '@/app/components/Charts'
+
+function last14DaysEarnings(txs: any[]) {
+  const days: { key: string; label: string; value: number }[] = []
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 864e5)
+    days.push({ key: d.toISOString().slice(0, 10), label: `${d.getMonth() + 1}/${d.getDate()}`, value: 0 })
+  }
+  const map = new Map(days.map(d => [d.key, d]))
+  for (const t of txs) {
+    const b = map.get(new Date(t.created_at).toISOString().slice(0, 10))
+    if (b) b.value += Number(t.amount) - Number(t.fee ?? 0)
+  }
+  return days.map(({ label, value }) => ({ label, value }))
+}
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string; q?: string; uploaded?: string }> }) {
   const me = await requireRole('creator')
@@ -31,6 +46,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className="stat">Available balance<b>{$(bal?.available)}</b></div>
       <div className="stat">Pending withdrawals<b>{$(bal?.pending_withdrawal)}</b></div>
       <div className="stat">Total money withdrawn<b>{$(bal?.withdrawn)}</b></div>
+    </div>
+
+    <div className="charts-grid">
+      <BarChart title="Daily Net Earnings (Last 14 Days)" data={last14DaysEarnings(txs)} valueLabel="Net earnings" color="#6bffb0" />
+      <HorizontalBars
+        title="Top Videos by Views"
+        data={[...videos].sort((a, b) => b.views - a.views).slice(0, 5).map(v => ({ label: v.title, value: v.views, color: '#ff6b6b' }))}
+      />
     </div>
     {error && <p className="err">{error}</p>}
 

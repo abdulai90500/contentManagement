@@ -29,6 +29,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             {me.role === 'admin' && <>
               <Link href="/admin">🛡️ Admin</Link>
               <Link href="/admin/add-user">➕ Add user</Link>
+              <Link href="/admin/audit-logs">📋 Audit log</Link>
             </>}
           </nav>
           <form action={signOut} className="sb-foot">

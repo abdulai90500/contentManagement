@@ -44,3 +44,16 @@ video{width:100%;border-radius:6px;background:#000}img.th{width:100%;aspect-rati
 .pw-field input{padding-right:42px}
 .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-56%);background:transparent;border:0;padding:4px 6px;font-size:15px;line-height:1;color:#9aa;cursor:pointer}
 .pw-eye:hover{color:#fff}
+
+.charts-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:16px}
+.chart-card{margin-bottom:0}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.chart-legend{display:inline-flex;gap:12px;align-items:center}
+.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.chart-svg{width:100%;height:auto;display:block}
+.hbars{display:flex;flex-direction:column;gap:10px}
+.hbar-meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;gap:8px}
+.hbar-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar-track{height:8px;background:#0f1117;border-radius:99px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:99px;transition:width .25s ease}
+@media (max-width:860px){.charts-grid{grid-template-columns:1fr}}

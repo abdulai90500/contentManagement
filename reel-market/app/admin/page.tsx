@@ -3,8 +3,27 @@ import { q, commissionRate, pct } from '@/lib/db'
 import { requireRole } from '@/lib/auth'
 import { setVideoStatus, setUserStatus, refund, processWithdrawal, adminResetLink } from '@/lib/actions'
 import { money as $ } from '@/lib/money'
+import { BarChart, HorizontalBars } from '@/app/components/Charts'
 
 const sum = (a: any[], k: string) => a.reduce((x, r) => x + Number(r[k]), 0)
+
+function last14Days(rows: any[], valKey: string, subKey?: string) {
+  const days: { key: string; label: string; value: number; sub?: number }[] = []
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 864e5)
+    const key = d.toISOString().slice(0, 10)
+    days.push({ key, label: `${d.getMonth() + 1}/${d.getDate()}`, value: 0, ...(subKey ? { sub: 0 } : {}) })
+  }
+  const map = new Map(days.map(d => [d.key, d]))
+  for (const r of rows) {
+    const bucket = map.get(new Date(r.created_at).toISOString().slice(0, 10))
+    if (bucket) {
+      bucket.value += Number(r[valKey] ?? 0)
+      if (subKey) bucket.sub = (bucket.sub ?? 0) + Number(r[subKey] ?? 0)
+    }
+  }
+  return days.map(({ label, value, sub }) => ({ label, value, ...(subKey ? { sub } : {}) }))
+}
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ added?: string; reset_link?: string }> }) {
   await requireRole('admin')
@@ -13,7 +32,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const [users, videos, txs, coms, wds, logs] = await Promise.all([
     q('select id,full_name,username,email,role,status,creator_type,nin,channel_url,photo_file from users order by created_at desc'),
     q('select id,title,status,price,creator_id from videos order by created_at desc'),
-    q('select * from transactions order by created_at desc limit 100'),
+    q('select t.*, coalesce(c.amount,0) as fee from transactions t left join commissions c on c.transaction_id=t.id order by t.created_at desc limit 100'),
     q('select amount from commissions'),
     q('select * from withdrawals order by created_at desc'),
     q('select * from audit_logs order by created_at desc limit 50'),
@@ -38,6 +57,20 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <div className="stat">Pending withdrawals<b>{wds.filter(w => w.status === 'requested').length}</b></div>
       <div className="stat">Failed / refunded<b>{txs.filter(t => t.status === 'failed').length} / {txs.filter(t => t.status === 'refunded').length}</b></div>
       <div className="stat">Sales 1d / 7d / 30d<b style={{ fontSize: 14 }}>{$(day(1))} / {$(day(7))} / {$(day(30))}</b></div>
+    </div>
+
+    <div className="charts-grid">
+      <BarChart title={`Daily Sales & Admin ${rate} (Last 14 Days)`} data={last14Days(ok, 'amount', 'fee')} valueLabel="Gross sales" subLabel={`Admin ${rate}`} />
+      <HorizontalBars
+        title="Platform Overview"
+        data={[
+          { label: 'Published videos', value: videos.filter(v => v.status === 'published').length, color: '#6bffb0' },
+          { label: 'Pending approval', value: pending.length, color: '#ffd166' },
+          { label: 'Rejected / Draft', value: videos.filter(v => v.status === 'rejected' || v.status === 'draft').length, color: '#ff6b6b' },
+          { label: 'Creators', value: users.filter(u => u.role === 'creator').length, color: '#5ea1ff' },
+          { label: 'Viewers', value: users.filter(u => u.role === 'viewer').length, color: '#b388ff' },
+        ]}
+      />
     </div>
 
     <h3>Videos (approve before they go public)</h3>
@@ -71,7 +104,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {u.role !== 'admin' && <form action={setUserStatus} className="inline"><input type="hidden" name="id" value={u.id} /><input type="hidden" name="status" value={u.status === 'active' ? 'suspended' : 'active'} /><button className="s">{u.status === 'active' ? 'Suspend' : 'Activate'}</button></form>}</td></tr>)}
     </tbody></table></div>
 
-    <h3>Audit log</h3>
-    <div className="card"><table><tbody>{logs.map(l => <tr key={l.id}><td>{new Date(l.created_at).toLocaleString()}</td><td>{l.action}</td><td>{l.target}</td></tr>)}</tbody></table></div>
+    <h3>Recent audit log <Link href="/admin/audit-logs" style={{ fontSize: 14 }}>View all →</Link></h3>
+    <div className="card"><table><tbody><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr>
+      {logs.map(l => <tr key={l.id}><td>{new Date(l.created_at).toLocaleString()}</td><td>{name(l.admin_id)}</td><td><code>{l.action}</code></td><td><small>{l.target}</small></td><td>{l.details ?? '-'}</td></tr>)}
+    </tbody></table></div>
   </>)
 }

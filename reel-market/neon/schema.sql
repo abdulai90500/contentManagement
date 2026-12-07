@@ -192,3 +192,15 @@ alter table users add column if not exists username text;
 create unique index if not exists users_username_unique on users(lower(username)) where username is not null;
 -- ---
 alter table users add column if not exists photo_file text;
+
+-- ---
+alter table audit_logs add column if not exists details text;
+
+-- ---
+create table if not exists stored_files (
+  name text primary key,
+  bucket text not null,
+  content_type text not null,
+  data_base64 text not null,
+  created_at timestamptz default now()
+);

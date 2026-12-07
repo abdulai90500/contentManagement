@@ -51,7 +51,7 @@ export async function adminAddUser(f: FormData) {
   const me = await requireRole('admin')
   let id = ''
   try { id = await createUser(f, true) } catch (e) { fail('/admin/add-user', e) }
-  await q('insert into audit_logs(admin_id,action,target) values ($1,$2,$3)', [me.id, 'user_created', id])
+  await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [me.id, 'user_created', id, `${s(f, 'email')} (${s(f, 'type')})`])
   redirect('/admin?added=1')
 }
 
@@ -106,10 +106,11 @@ export async function adminResetLink(f: FormData) {
 }
 export async function signIn(f: FormData) {
   const id = s(f, 'email').toLowerCase().replace(/^@/, '')
-  const [u] = await q('select id,password_hash,status,role from users where email=$1 or lower(username)=$1', [id])
+  const [u] = await q('select id,email,password_hash,status,role from users where email=$1 or lower(username)=$1', [id])
   if (!u || !verifyPassword(s(f, 'password'), u.password_hash)) fail('/login', 'Wrong email/username or password')
   if (u.status !== 'active') fail('/login', 'Account suspended')
   await createSession(u.id)
+  if (u.role === 'admin') await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [u.id, 'admin_login', u.id, u.email])
   redirect(u.role === 'admin' ? '/admin' : u.role === 'creator' ? '/dashboard' : '/')
 }
 
@@ -209,13 +210,15 @@ export async function deleteComment(f: FormData) {
   const me = await requireRole('viewer', 'creator', 'admin')
   const id = s(f, 'id'), vid = s(f, 'video_id')
   await q("delete from comments where id=$1 and (user_id=$2 or $3='admin')", [id, me.id, me.role])
+  if (me.role === 'admin') await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [me.id, 'comment_deleted', id, `video ${vid}`])
   revalidatePath(`/video/${vid}`)
 }
 
 export async function deleteVideo(f: FormData) {
   const me = await requireRole('creator', 'admin')
   const id = s(f, 'id')
-  await q("delete from videos where id=$1 and (creator_id=$2 or $3='admin')", [id, me.id, me.role])
+  const [v] = await q("delete from videos where id=$1 and (creator_id=$2 or $3='admin') returning title", [id, me.id, me.role])
+  if (me.role === 'admin' && v) await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [me.id, 'video_deleted', id, v.title])
   revalidatePath('/my-videos')
   revalidatePath('/dashboard')
   revalidatePath('/admin')
