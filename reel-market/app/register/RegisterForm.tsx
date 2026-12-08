@@ -3,31 +3,88 @@ import { useState } from 'react'
 import { signUp } from '@/lib/actions'
 import PasswordInput from '@/app/components/PasswordInput'
 
-const OPTIONS = [
-  { v: 'viewer', label: 'Viewer: watch & buy videos' },
-  { v: 'content_creator', label: 'Content Creator: upload & sell videos' },
-  { v: 'movie', label: 'Movie Maker: sell films & series' },
-  { v: 'youtuber', label: 'YouTuber: earn from premium videos' },
-]
+const META: Record<string, { title: string; sub: string; icon: string; color: string }> = {
+  viewer: { title: 'User Register', sub: 'Watch & buy videos', icon: '👤', color: '#0a84ff' },
+  music_video: { title: 'Music Video Creator', sub: 'Upload & sell music videos', icon: '🎵', color: '#ff375f' },
+  movies: { title: 'Movies Creator', sub: 'Upload & sell movies & series', icon: '🎬', color: '#30d158' },
+  documentaries: { title: 'Documentaries Creator', sub: 'Upload & sell documentaries', icon: '🎥', color: '#bf5af2' },
+}
 
-export default function RegisterForm({ initialType, error }: { initialType: string; error?: string }) {
-  const [type, setType] = useState(OPTIONS.some(o => o.v === initialType) ? initialType : 'viewer')
+export default function RegisterForm({ initialType, error }: { initialType?: string; error?: string }) {
+  const validInitial = initialType && META[initialType] ? initialType : ''
+  const [type, setType] = useState(validInitial)
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
   const mismatch = pw2.length > 0 && pw !== pw2
+
+  if (!type) {
+    return (
+      <div className="glass-bg">
+        <div className="glass-panel">
+          <div className="glass-header">
+            <h2>Create Account</h2>
+            <small>Choose your account type</small>
+          </div>
+          {error && <p className="err" style={{ textAlign: 'center' }}>{error}</p>}
+
+          <button type="button" className="glass-pill" onClick={() => setType('viewer')}>
+            <span className="glass-icon" style={{ background: '#0a84ff' }}>👤</span>
+            <span className="glass-text">
+              <b>User</b>
+              <small>Watch &amp; buy videos</small>
+            </span>
+          </button>
+
+          <div className="glass-grid">
+            <button type="button" className="glass-tile" onClick={() => setType('music_video')}>
+              <span className="glass-icon" style={{ background: '#ff375f' }}>🎵</span>
+              <span className="glass-text">
+                <b>Music Video</b>
+                <small>Creator</small>
+              </span>
+            </button>
+            <button type="button" className="glass-tile" onClick={() => setType('movies')}>
+              <span className="glass-icon" style={{ background: '#30d158' }}>🎬</span>
+              <span className="glass-text">
+                <b>Movies</b>
+                <small>Creator</small>
+              </span>
+            </button>
+          </div>
+
+          <button type="button" className="glass-pill" onClick={() => setType('documentaries')}>
+            <span className="glass-icon" style={{ background: '#bf5af2' }}>🎥</span>
+            <span className="glass-text">
+              <b>Documentaries</b>
+              <small>Creator · Upload &amp; earn</small>
+            </span>
+          </button>
+
+          <p className="glass-foot">
+            <small>Already registered? <a href="/login">Log in</a></small>
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  const info = META[type]
   return (
-    <div className="auth-wrap">
+    <div className="glass-bg">
       <form
         action={signUp}
-        className="card auth-card"
+        className="glass-panel glass-form"
         onSubmit={e => { if (pw !== pw2) e.preventDefault() }}
       >
-        <h2>Create account</h2>
+        <div className="glass-form-top">
+          <button type="button" className="glass-back" onClick={() => setType('')}>← Back</button>
+          <span className="glass-icon" style={{ background: info.color }}>{info.icon}</span>
+        </div>
+        <h2 style={{ margin: '8px 0 2px' }}>{info.title}</h2>
+        <small style={{ display: 'block', marginBottom: 14 }}>{info.sub}</small>
         {error && <p className="err">{error}</p>}
-        <label>Register as</label>
-        <select name="type" value={type} onChange={e => setType(e.target.value)}>
-          {OPTIONS.map(o => <option key={o.v} value={o.v}>{o.label}</option>)}
-        </select>
+
+        <input type="hidden" name="type" value={type} />
         <input name="name" placeholder="Full name" required />
         <input name="username" placeholder="Username (e.g. mariama_sl)" minLength={3} maxLength={30} required />
         <input name="email" type="email" placeholder="Email" required />
@@ -36,11 +93,15 @@ export default function RegisterForm({ initialType, error }: { initialType: stri
         {mismatch && <p className="err" style={{ marginTop: 0 }}>Passwords do not match.</p>}
         <input name="nin" placeholder="National Identification Number (NIN)" minLength={8} maxLength={24} required />
         <small>Required for verification. Only platform admins can see your NIN.</small>
-        <label style={{ display: 'block', marginTop: 10 }}>Upload photo</label>
+        <label style={{ display: 'block', marginTop: 10, fontSize: 13 }}>Upload photo</label>
         <input name="photo" type="file" accept="image/*" />
-        {type === 'youtuber' && <input name="channel_url" type="url" placeholder="YouTube channel link (https://youtube.com/@yourchannel)" />}
-        <button style={{ marginTop: 10, width: '100%' }} disabled={mismatch}>Create account</button>
-        <p style={{ textAlign: 'center', marginBottom: 0 }}><small>Already registered? <a href="/login">Log in</a></small></p>
+
+        <button style={{ marginTop: 12, width: '100%', borderRadius: 14, padding: '12px 16px', fontWeight: 600 }} disabled={mismatch}>
+          Create account
+        </button>
+        <p className="glass-foot">
+          <small>Already registered? <a href="/login">Log in</a></small>
+        </p>
       </form>
     </div>
   )

@@ -11,13 +11,13 @@ import { charge, Provider } from './payments'
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
 const fail = (path: string, e: unknown): never => redirect(`${path}${path.includes('?') ? '&' : '?'}error=` + encodeURIComponent(e instanceof Error ? e.message : String(e)))
 
-const CREATOR_TYPES = ['content_creator', 'movie', 'youtuber'] as const
+const CREATOR_TYPES = ['music_video', 'movies', 'documentaries'] as const
 
 // Shared by public sign-up and admin "Add user". Returns user id, or throws a readable Error.
 async function createUser(f: FormData, allowAdmin: boolean): Promise<string> {
   const email = s(f, 'email').toLowerCase(), password = s(f, 'password'), name = s(f, 'name')
   const username = s(f, 'username').toLowerCase().replace(/^@/, '')
-  const type = s(f, 'type')                                   // viewer | content_creator | movie | youtuber | admin(admin only)
+  const type = s(f, 'type')                                   // viewer | music_video | movies | documentaries | admin(admin only)
   const isCreator = (CREATOR_TYPES as readonly string[]).includes(type)
   const isAdmin = allowAdmin && type === 'admin'              // public sign-up can never create an admin
   const role = isAdmin ? 'admin' : isCreator ? 'creator' : 'viewer'
@@ -25,13 +25,10 @@ async function createUser(f: FormData, allowAdmin: boolean): Promise<string> {
   if (!/^[a-z0-9_]{3,30}$/.test(username)) throw new Error('Username must be 3-30 letters, numbers or underscores')
   const nin = s(f, 'nin').toUpperCase().replace(/[\s-]/g, '')
   if (!isAdmin && !/^[A-Z0-9]{8,20}$/.test(nin)) throw new Error('A valid NIN (8-20 letters/numbers) is required')
-  let channel = s(f, 'channel_url')
-  if (type === 'youtuber' && channel && !/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(channel)) throw new Error('Enter a valid YouTube channel link')
-  if (type !== 'youtuber') channel = ''
   const photo_file = await saveFile('avatars', f.get('photo'))
-  const [u] = await q(`insert into users(email,username,password_hash,full_name,role,creator_type,nin,channel_url,photo_file)
-    values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict do nothing returning id`,
-    [email, username, hashPassword(password), name, role, isCreator ? type : null, nin || null, channel || null, photo_file])
+  const [u] = await q(`insert into users(email,username,password_hash,full_name,role,creator_type,nin,photo_file)
+    values ($1,$2,$3,$4,$5,$6,$7,$8) on conflict do nothing returning id`,
+    [email, username, hashPassword(password), name, role, isCreator ? type : null, nin || null, photo_file])
   if (!u) throw new Error('Email, username or NIN already registered')
   if (role === 'creator') await q('insert into creator_balances(creator_id) values ($1) on conflict do nothing', [u.id])
   return u.id

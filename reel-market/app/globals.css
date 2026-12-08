@@ -57,3 +57,20 @@ video{width:100%;border-radius:6px;background:#000}img.th{width:100%;aspect-rati
 .hbar-track{height:8px;background:#0f1117;border-radius:99px;overflow:hidden}
 .hbar-fill{height:100%;border-radius:99px;transition:width .25s ease}
 @media (max-width:860px){.charts-grid{grid-template-columns:1fr}}
+
+.glass-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:radial-gradient(circle at 20% 20%,rgba(255,55,95,.22),transparent 45%),radial-gradient(circle at 80% 30%,rgba(10,132,255,.22),transparent 48%),radial-gradient(circle at 50% 85%,rgba(48,209,88,.18),transparent 50%),#0b0d12}
+.glass-panel{width:100%;max-width:390px;display:flex;flex-direction:column;gap:14px}
+.glass-header{text-align:center;margin-bottom:4px}.glass-header h2{margin:0 0 4px;font-size:24px;color:#fff}
+.glass-pill{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:30px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#fff;text-align:left;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.glass-pill:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+.glass-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.glass-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:142px;padding:16px;border-radius:28px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#fff;text-align:left;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.glass-tile:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+.glass-icon{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.glass-text{display:flex;flex-direction:column;gap:2px}.glass-text b{font-size:16px;color:#fff}.glass-text small{color:rgba(255,255,255,.68);font-size:13px}
+.glass-form{padding:22px 20px;border-radius:30px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.glass-form input{border-radius:12px;background:rgba(11,13,18,.65);border:1px solid rgba(255,255,255,.14);padding:11px 12px}
+.glass-form-top{display:flex;justify-content:space-between;align-items:center}
+.glass-back{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
+.glass-back:hover{background:rgba(255,255,255,.2)}
+.glass-foot{text-align:center;margin:6px 0 0}

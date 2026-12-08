@@ -204,3 +204,8 @@ create table if not exists stored_files (
   data_base64 text not null,
   created_at timestamptz default now()
 );
+
+-- ---
+alter table users drop constraint if exists users_creator_type_check;
+-- ---
+alter table users add constraint users_creator_type_check check (creator_type in ('music_video','movies','documentaries','content_creator','movie','youtuber'));
