@@ -32,26 +32,34 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
     where ${where.join(' and ')} order by ${order} limit 60`, params)
 
   return (<>
-    <form className="card" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-      <input name="q" defaultValue={term} placeholder="🔍 Search by video title, creator, or category..." style={{ flex: 3, minWidth: 220 }} />
-      <select name="cat" defaultValue={cat} style={{ flex: 1 }}><option value="">All categories</option>{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-      <input name="max" type="number" defaultValue={max} placeholder="Max price (Le)" style={{ flex: 1 }} />
-      <select name="sort" defaultValue={sort} style={{ flex: 1 }}>
-        <option value="trending">🔥 Trending</option>
-        <option value="new">Newest</option>
-        <option value="popular">Most viewed</option>
-        <option value="price">Lowest price</option>
-      </select>
-      <button>Search</button>
+    <form className="card search-box">
+      <div className="search-row">
+        <input name="q" defaultValue={term} placeholder="🔍 Search videos or creators..." />
+        <button>Search</button>
+      </div>
+      <div className="search-filters">
+        <select name="cat" defaultValue={cat}>
+          <option value="">All categories</option>
+          {cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <input name="max" type="number" defaultValue={max} placeholder="Max Le" />
+        <select name="sort" defaultValue={sort}>
+          <option value="trending">🔥 Trending</option>
+          <option value="new">Newest</option>
+          <option value="popular">Most viewed</option>
+          <option value="price">Lowest price</option>
+        </select>
+      </div>
     </form>
+
     <div className="grid">
       {videos.map(v => (
-        <div key={v.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div key={v.id} className="card vid-card">
           <Link href={`/video/${v.id}`} style={{ position: 'relative', display: 'block' }}>
-            {v.thumbnail_file ? <img className="th" src={`/api/file/${v.id}/thumb`} alt="" /> : <div className="th" />}
+            {v.thumbnail_file ? <img className="th" src={`/api/file/${v.id}/thumb`} alt="" /> : <div className="th">🎬</div>}
             {v.duration_seconds > 0 && <span className="dur-badge">{fmtDur(v.duration_seconds)}</span>}
           </Link>
-          <Link href={`/video/${v.id}`}><b>{v.title}</b></Link>
+          <Link href={`/video/${v.id}`} style={{ fontSize: 16, color: '#fff' }}><b>{v.title}</b></Link>
           {v.description && <small style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{v.description}</small>}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 'auto' }}>
             {v.creator_photo && <img src={`/api/avatar/${v.creator_id}`} alt="" className="avatar" style={{ width: 26, height: 26 }} />}
@@ -60,13 +68,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
               {v.category_name && ` · ${v.category_name}`}
             </small>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <b>{money(v.price)}</b>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 2 }}>
+            <span className="price-pill">{money(v.price)}</span>
             <small>👁 {v.views} · 10s preview</small>
           </div>
         </div>
       ))}
     </div>
-    {!videos.length && <p>No videos found.</p>}
+    {!videos.length && <p style={{ textAlign: 'center' }}><small>No videos found.</small></p>}
   </>)
 }
