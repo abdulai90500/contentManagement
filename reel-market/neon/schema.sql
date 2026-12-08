@@ -209,3 +209,17 @@ create table if not exists stored_files (
 alter table users drop constraint if exists users_creator_type_check;
 -- ---
 alter table users add constraint users_creator_type_check check (creator_type in ('music_video','movies','documentaries','content_creator','movie','youtuber'));
+
+-- ---
+alter table videos add column if not exists duration_seconds int default 0;
+-- ---
+alter table comments add column if not exists parent_id uuid references comments on delete cascade;
+-- ---
+create table if not exists watch_progress (
+  user_id uuid not null references users on delete cascade,
+  video_id uuid not null references videos on delete cascade,
+  seconds int not null default 0,
+  duration int not null default 0,
+  updated_at timestamptz default now(),
+  primary key (user_id, video_id)
+);

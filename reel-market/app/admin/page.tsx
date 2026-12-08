@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { q, commissionRate, pct } from '@/lib/db'
 import { requireRole } from '@/lib/auth'
-import { setVideoStatus, setUserStatus, refund, processWithdrawal, adminResetLink } from '@/lib/actions'
+import { setVideoStatus, setUserStatus, refund, processWithdrawal, adminResetLink, addCategory, deleteCategory, deleteComment, setCommissionRate } from '@/lib/actions'
 import { money as $ } from '@/lib/money'
 import { BarChart, HorizontalBars } from '@/app/components/Charts'
 
@@ -28,14 +28,17 @@ function last14Days(rows: any[], valKey: string, subKey?: string) {
 export default async function Admin({ searchParams }: { searchParams: Promise<{ added?: string; reset_link?: string }> }) {
   await requireRole('admin')
   const { added, reset_link } = await searchParams
-  const rate = pct(await commissionRate())
-  const [users, videos, txs, coms, wds, logs] = await Promise.all([
+  const rawRate = await commissionRate()
+  const rate = pct(rawRate)
+  const [users, videos, txs, coms, wds, logs, cats, comments] = await Promise.all([
     q('select id,full_name,username,email,role,status,creator_type,nin,channel_url,photo_file from users order by created_at desc'),
     q('select id,title,status,price,creator_id from videos order by created_at desc'),
     q('select t.*, coalesce(c.amount,0) as fee from transactions t left join commissions c on c.transaction_id=t.id order by t.created_at desc limit 100'),
     q('select amount from commissions'),
     q('select * from withdrawals order by created_at desc'),
     q('select * from audit_logs order by created_at desc limit 50'),
+    q('select * from categories order by name'),
+    q('select c.id, c.video_id, c.body, c.created_at, u.full_name, u.username, v.title as video_title from comments c join users u on u.id=c.user_id join videos v on v.id=c.video_id order by c.created_at desc limit 50'),
   ])
   const name = (id: string) => users.find(u => u.id === id)?.full_name ?? id?.slice(0, 6)
   const ok = txs.filter(t => t.status === 'success')
@@ -103,6 +106,42 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <form action={adminResetLink} className="inline"><input type="hidden" name="id" value={u.id} /><button className="s">Reset password</button></form>{' '}
         {u.role !== 'admin' && <form action={setUserStatus} className="inline"><input type="hidden" name="id" value={u.id} /><input type="hidden" name="status" value={u.status === 'active' ? 'suspended' : 'active'} /><button className="s">{u.status === 'active' ? 'Suspend' : 'Activate'}</button></form>}</td></tr>)}
     </tbody></table></div>
+
+    <h3>Platform settings &amp; categories</h3>
+    <div className="charts-grid">
+      <form action={setCommissionRate} className="card">
+        <b>Platform Commission Rate (current: {rate})</b>
+        <select name="rate" defaultValue={String(rawRate)}>
+          <option value="0.03">3% Admin / 97% Creator</option>
+          <option value="0.05">5% Admin / 95% Creator</option>
+          <option value="0.1">10% Admin / 90% Creator</option>
+          <option value="0.15">15% Admin / 85% Creator</option>
+        </select>
+        <button>Update commission rate</button>
+      </form>
+      <div className="card">
+        <b>Categories ({cats.length})</b>
+        <form action={addCategory} style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+          <input name="name" placeholder="New category name" style={{ margin: 0, flex: 1 }} required />
+          <button>Add</button>
+        </form>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+          {cats.map(c => (
+            <form key={c.id} action={deleteCategory} className="inline">
+              <input type="hidden" name="id" value={c.id} />
+              <button className="s" style={{ padding: '4px 10px', fontSize: 12 }}>{c.name} ✕</button>
+            </form>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <h3>Comments moderation ({comments.length})</h3>
+    <div className="card"><table><tbody><tr><th>Date</th><th>User</th><th>Video</th><th>Comment</th><th></th></tr>
+      {comments.map(c => <tr key={c.id}><td>{new Date(c.created_at).toLocaleDateString()}</td><td>{c.username ? `@${c.username}` : c.full_name}</td><td><Link href={`/video/${c.video_id}`}>{c.video_title}</Link></td><td>{c.body}</td><td>
+        <form action={deleteComment} className="inline"><input type="hidden" name="id" value={c.id} /><input type="hidden" name="video_id" value={c.video_id} /><button className="s">Remove</button></form>
+      </td></tr>)}
+    </tbody></table>{!comments.length && <small>No comments yet.</small>}</div>
 
     <h3>Recent audit log <Link href="/admin/audit-logs" style={{ fontSize: 14 }}>View all →</Link></h3>
     <div className="card"><table><tbody><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr>

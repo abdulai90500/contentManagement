@@ -74,3 +74,13 @@ video{width:100%;border-radius:6px;background:#000}img.th{width:100%;aspect-rati
 .glass-back{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
 .glass-back:hover{background:rgba(255,255,255,.2)}
 .glass-foot{text-align:center;margin:6px 0 0}
+
+.wm{position:absolute;top:12px;right:14px;font-size:12px;color:rgba(255,255,255,.35);pointer-events:none;user-select:none;background:rgba(0,0,0,.25);padding:3px 8px;border-radius:6px}
+.preview-badge{position:absolute;top:12px;left:12px;font-size:12px;font-weight:600;color:#fff;background:rgba(255,107,107,.9);padding:4px 10px;border-radius:99px;pointer-events:none}
+.preview-lock{position:absolute;inset:0;background:rgba(11,13,18,.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;border-radius:6px}
+.pay-sheet{margin-top:12px;padding:14px;border-radius:10px;background:#11141c;border:1px solid #2a2e3b}
+.badge-creator{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;font-size:11px;background:rgba(255,107,107,.2);color:#ff8a8a}
+.cm-reply{margin:8px 0 4px 18px;padding-left:10px;border-left:2px solid #2a2e3b;font-size:14px}
+.dur-badge{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.78);color:#fff;font-size:11px;padding:2px 6px;border-radius:4px}
+.prog-track{height:6px;background:#0f1117;border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:#6bffb0;border-radius:99px}

@@ -120,11 +120,12 @@ export async function createVideo(f: FormData) {
     const video_file = await saveFile('videos', f.get('video'))
     const preview_file = await saveFile('previews', f.get('preview'))
     const thumbnail_file = await saveFile('thumbnails', f.get('thumbnail'))
-    const [v] = await q(`insert into videos(creator_id,title,description,category_id,tags,price,allow_download,status,video_file,preview_file,thumbnail_file)
-      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id`, [
+    const [v] = await q(`insert into videos(creator_id,title,description,category_id,tags,price,duration_seconds,allow_download,status,video_file,preview_file,thumbnail_file)
+      values ($1,$2,$3,$4,$5,$6,$7,false,$8,$9,$10,$11) returning id`, [
       me.id, s(f, 'title'), s(f, 'description'), Number(s(f, 'category')) || null,
       s(f, 'tags').split(',').map(t => t.trim().toLowerCase()).filter(Boolean),
-      Math.max(0, Number(s(f, 'price')) || 0), f.get('allow_download') === 'on',
+      Math.max(0, Number(s(f, 'price')) || 0),
+      Math.max(0, Math.floor(Number(s(f, 'duration_seconds')) || 0)),
       s(f, 'visibility') === 'draft' ? 'draft' : 'pending',   // never 'published' from a creator
       video_file, preview_file, thumbnail_file])
     id = v.id
@@ -134,19 +135,19 @@ export async function createVideo(f: FormData) {
   redirect('/dashboard?uploaded=1')
 }
 
-// Charge first; only on success does complete_purchase split 95/5 atomically.
+// Charge first (Monime, Orange Money, or Afrimoney); only on success does complete_purchase split commission atomically.
 export async function buyVideo(f: FormData) {
   const me = await requireRole('viewer')
   const videoId = s(f, 'video_id'), provider = s(f, 'provider') as Provider
-  if (!['orange_money', 'afrimoney'].includes(provider)) throw new Error('Invalid provider')
-  const [v] = await q("select price from videos where id=$1 and status='published'", [videoId])
+  if (!['monime', 'orange_money', 'afrimoney'].includes(provider)) throw new Error('Invalid provider')
+  const [v] = await q("select title, price from videos where id=$1 and status='published'", [videoId])
   if (!v) throw new Error('Video not found')
   const reference = 'RM-' + randomUUID()
-  try { await charge({ amount: Number(v.price), provider, phone: s(f, 'phone'), reference }) }
+  try { await charge({ amount: Number(v.price), provider, phone: s(f, 'phone'), reference, title: v.title }) }
   catch (e) { fail(`/video/${videoId}`, e) }
   try { await q('select complete_purchase($1,$2,$3,$4)', [videoId, me.id, reference, provider]) }
   catch (e) { fail(`/video/${videoId}`, (e as Error).message.includes('purchases_video_id_buyer_id_key') ? 'You already own this video' : e) }
-  redirect('/library')
+  redirect(`/video/${videoId}`)
 }
 
 export async function setVideoStatus(f: FormData) {
@@ -186,10 +187,19 @@ export async function processWithdrawal(f: FormData) {
   revalidatePath('/admin')
 }
 
-// Anyone logged in can like/comment. Reading likes and comments needs no login or purchase.
+// Purchaser-only likes & comments (verified purchasers, the video's creator, or admin).
+async function canInteract(videoId: string, userId: string, role: string) {
+  if (role === 'admin') return true
+  const [v] = await q('select creator_id from videos where id=$1', [videoId])
+  if (!v) return false
+  if (v.creator_id === userId) return true
+  return (await q('select 1 from purchases where video_id=$1 and buyer_id=$2', [videoId, userId])).length > 0
+}
+
 export async function toggleLike(f: FormData) {
   const me = await requireRole('viewer', 'creator', 'admin')
   const id = s(f, 'video_id')
+  if (!(await canInteract(id, me.id, me.role))) fail(`/video/${id}`, 'Only verified purchasers can like this video')
   const del = await q('delete from likes where video_id=$1 and user_id=$2 returning 1', [id, me.id])
   if (!del.length) await q("insert into likes(video_id,user_id) select id,$2 from videos where id=$1 and status='published' on conflict do nothing", [id, me.id])
   revalidatePath(`/video/${id}`)
@@ -197,9 +207,10 @@ export async function toggleLike(f: FormData) {
 
 export async function addComment(f: FormData) {
   const me = await requireRole('viewer', 'creator', 'admin')
-  const id = s(f, 'video_id'), body = s(f, 'body').slice(0, 1000)
+  const id = s(f, 'video_id'), body = s(f, 'body').slice(0, 1000), parentId = s(f, 'parent_id') || null
   if (!body) return
-  await q("insert into comments(video_id,user_id,body) select id,$2,$3 from videos where id=$1 and status='published'", [id, me.id, body])
+  if (!(await canInteract(id, me.id, me.role))) fail(`/video/${id}`, 'Only verified purchasers can comment on this video')
+  await q("insert into comments(video_id,user_id,body,parent_id) select id,$2,$3,$4 from videos where id=$1 and status='published'", [id, me.id, body, parentId])
   revalidatePath(`/video/${id}`)
 }
 
@@ -209,6 +220,33 @@ export async function deleteComment(f: FormData) {
   await q("delete from comments where id=$1 and (user_id=$2 or $3='admin')", [id, me.id, me.role])
   if (me.role === 'admin') await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [me.id, 'comment_deleted', id, `video ${vid}`])
   revalidatePath(`/video/${vid}`)
+  revalidatePath('/admin')
+}
+
+export async function addCategory(f: FormData) {
+  const me = await requireRole('admin')
+  const name = s(f, 'name')
+  if (!name) return
+  await q('insert into categories(name) values ($1) on conflict do nothing', [name])
+  await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [me.id, 'category_added', name, name])
+  revalidatePath('/admin')
+}
+
+export async function deleteCategory(f: FormData) {
+  const me = await requireRole('admin')
+  const id = Number(s(f, 'id'))
+  await q('delete from categories where id=$1', [id])
+  await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [me.id, 'category_deleted', String(id), `category #${id}`])
+  revalidatePath('/admin')
+}
+
+export async function setCommissionRate(f: FormData) {
+  const me = await requireRole('admin')
+  const rate = Number(s(f, 'rate'))
+  if (![0.03, 0.05, 0.1, 0.15].includes(rate)) throw new Error('Invalid commission rate')
+  await q("update settings set value=$1 where key='commission_rate'", [String(rate)])
+  await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [me.id, 'commission_rate_changed', String(rate), `${rate * 100}%`])
+  revalidatePath('/admin')
 }
 
 export async function deleteVideo(f: FormData) {

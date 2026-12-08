@@ -1,20 +1,96 @@
 'use client'
+import { useEffect, useRef, useState } from 'react'
 
-// Streaming-only player: no download button, no right-click menu, no picture-in-picture.
-// (Browsers can never be made 100% un-recordable; the server also refuses direct access, see /api/file.)
-export default function Player({ src }: { src: string }) {
+// Protected streaming-only player:
+// - No download button, no right-click menu, no picture-in-picture, no remote playback
+// - 10-second preview limit when unpaid (pauses and prompts to unlock)
+// - Auto-resumes and saves watch progress for purchased videos
+// - Subtle viewer watermark overlay
+export default function Player({
+  src,
+  videoId,
+  previewLimitSeconds,
+  startSeconds = 0,
+  watermark,
+  priceLabel,
+}: {
+  src: string
+  videoId: string
+  previewLimitSeconds?: number
+  startSeconds?: number
+  watermark?: string
+  priceLabel?: string
+}) {
+  const ref = useRef<HTMLVideoElement | null>(null)
+  const lastSaved = useRef(0)
+  const [previewEnded, setPreviewEnded] = useState(false)
+
+  useEffect(() => {
+    const v = ref.current
+    if (!v || !startSeconds || previewLimitSeconds) return
+    const onMeta = () => {
+      if (startSeconds > 2 && startSeconds < (v.duration || Infinity) - 3) v.currentTime = startSeconds
+    }
+    v.addEventListener('loadedmetadata', onMeta)
+    return () => v.removeEventListener('loadedmetadata', onMeta)
+  }, [startSeconds, previewLimitSeconds])
+
+  const saveProgress = (force = false) => {
+    const v = ref.current
+    if (!v || previewLimitSeconds) return
+    const now = Date.now()
+    if (!force && now - lastSaved.current < 8000) return
+    lastSaved.current = now
+    fetch('/api/progress', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ videoId, seconds: Math.floor(v.currentTime), duration: Math.floor(v.duration || 0) }),
+    }).catch(() => {})
+  }
+
+  const onTimeUpdate = () => {
+    const v = ref.current
+    if (!v) return
+    if (previewLimitSeconds && v.currentTime >= previewLimitSeconds) {
+      v.pause()
+      v.currentTime = previewLimitSeconds
+      setPreviewEnded(true)
+      return
+    }
+    saveProgress(false)
+  }
+
   return (
     <div className="pw" onContextMenu={e => e.preventDefault()}>
       <video
+        ref={ref}
         src={src}
-        controls
+        controls={!previewEnded}
         playsInline
         preload="metadata"
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture
         disableRemotePlayback
         onContextMenu={e => e.preventDefault()}
+        onTimeUpdate={onTimeUpdate}
+        onPause={() => saveProgress(true)}
+        onEnded={() => saveProgress(true)}
       />
+      {watermark && !previewLimitSeconds && <span className="wm">{watermark}</span>}
+      {previewLimitSeconds && !previewEnded && <span className="preview-badge">10s Free Preview</span>}
+      {previewEnded && (
+        <div className="preview-lock">
+          <div>
+            <b>🔒 10-Second Preview Ended</b>
+            <p style={{ margin: '6px 0 12px', fontSize: 14, color: '#ccc' }}>
+              Unlock the full video{priceLabel ? ` for ${priceLabel}` : ''} to keep watching, like, and comment.
+            </p>
+            <button type="button" className="s" onClick={() => { if (ref.current) { ref.current.currentTime = 0; setPreviewEnded(false); ref.current.play().catch(() => {}) } }}>
+              ↻ Replay 10s preview
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
