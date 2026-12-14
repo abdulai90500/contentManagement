@@ -9,6 +9,7 @@ export default function AddUserFields() {
     <label>User type</label>
     <select name="type" value={type} onChange={e => setType(e.target.value)}>
       <option value="viewer">User (Viewer)</option>
+      <option value="content_creator">Content Creator</option>
       <option value="music_video">Music Video</option>
       <option value="movies">Movies</option>
       <option value="documentaries">Documentaries</option>

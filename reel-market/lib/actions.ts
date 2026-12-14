@@ -11,7 +11,7 @@ import { charge, Provider } from './payments'
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
 const fail = (path: string, e: unknown): never => redirect(`${path}${path.includes('?') ? '&' : '?'}error=` + encodeURIComponent(e instanceof Error ? e.message : String(e)))
 
-const CREATOR_TYPES = ['music_video', 'movies', 'documentaries'] as const
+const CREATOR_TYPES = ['content_creator', 'music_video', 'movies', 'documentaries'] as const
 
 // Shared by public sign-up and admin "Add user". Returns user id, or throws a readable Error.
 async function createUser(f: FormData, allowAdmin: boolean): Promise<string> {
@@ -120,9 +120,11 @@ export async function createVideo(f: FormData) {
     const video_file = await saveFile('videos', f.get('video'))
     const preview_file = await saveFile('previews', f.get('preview'))
     const thumbnail_file = await saveFile('thumbnails', f.get('thumbnail'))
-    const [v] = await q(`insert into videos(creator_id,title,description,category_id,tags,price,duration_seconds,allow_download,status,video_file,preview_file,thumbnail_file)
-      values ($1,$2,$3,$4,$5,$6,$7,false,$8,$9,$10,$11) returning id`, [
-      me.id, s(f, 'title'), s(f, 'description'), Number(s(f, 'category')) || null,
+    const rawType = s(f, 'content_type') || me.creator_type || 'content_creator'
+    const content_type = (CREATOR_TYPES as readonly string[]).includes(rawType) ? rawType : 'content_creator'
+    const [v] = await q(`insert into videos(creator_id,title,description,category_id,content_type,tags,price,duration_seconds,allow_download,status,video_file,preview_file,thumbnail_file)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,true,$9,$10,$11,$12) returning id`, [
+      me.id, s(f, 'title'), s(f, 'description'), Number(s(f, 'category')) || null, content_type,
       s(f, 'tags').split(',').map(t => t.trim().toLowerCase()).filter(Boolean),
       Math.max(0, Number(s(f, 'price')) || 0),
       Math.max(0, Math.floor(Number(s(f, 'duration_seconds')) || 0)),

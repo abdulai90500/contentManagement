@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'crypto'
 
-// Short-lived signed playback tokens (10 min) bound to videoId + userId + kind.
+// Short-lived signed playback/download tokens (10 min) bound to videoId + userId + kind.
 const TTL_SECONDS = 60 * 10
 
 function secret() {
@@ -11,13 +11,15 @@ function secret() {
 
 const sign = (payload: string) => createHmac('sha256', secret()).update(payload).digest('hex')
 
-export function createPlaybackToken(videoId: string, userId: string, kind: 'full' | 'preview') {
+export type TokenKind = 'full' | 'preview' | 'download'
+
+export function createPlaybackToken(videoId: string, userId: string, kind: TokenKind) {
   const exp = Math.floor(Date.now() / 1000) + TTL_SECONDS
   const payload = `${videoId}.${userId}.${kind}.${exp}`
   return `${payload}.${sign(payload)}`
 }
 
-export function verifyPlaybackToken(token: string | null, videoId: string, userId: string, kind: 'full' | 'preview') {
+export function verifyPlaybackToken(token: string | null, videoId: string, userId: string, kind: TokenKind) {
   if (!token) return false
   const i = token.lastIndexOf('.')
   if (i < 0) return false

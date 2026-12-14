@@ -2,10 +2,9 @@
 import { useEffect, useRef, useState } from 'react'
 
 // Protected streaming-only player:
-// - No download button, no right-click menu, no picture-in-picture, no remote playback
-// - 10-second preview limit when unpaid (pauses and prompts to unlock)
+// - No download button in player, no right-click menu, no picture-in-picture
+// - Enforces 3s preview for Content Creator shorts or 10s preview for Movies/Docs/Music Videos
 // - Auto-resumes and saves watch progress for purchased videos
-// - Subtle viewer watermark overlay
 export default function Player({
   src,
   videoId,
@@ -77,16 +76,26 @@ export default function Player({
         onEnded={() => saveProgress(true)}
       />
       {watermark && !previewLimitSeconds && <span className="wm">{watermark}</span>}
-      {previewLimitSeconds && !previewEnded && <span className="preview-badge">10s Free Preview</span>}
+      {previewLimitSeconds && !previewEnded && <span className="preview-badge">{previewLimitSeconds}s Free Preview</span>}
       {previewEnded && (
         <div className="preview-lock">
           <div>
-            <b>🔒 10-Second Preview Ended</b>
+            <b>🔒 {previewLimitSeconds}-Second Preview Ended</b>
             <p style={{ margin: '6px 0 12px', fontSize: 14, color: '#ccc' }}>
-              Unlock the full video{priceLabel ? ` for ${priceLabel}` : ''} to keep watching, like, and comment.
+              Pay{priceLabel ? ` ${priceLabel}` : ''} to unlock full viewing &amp; download.
             </p>
-            <button type="button" className="s" onClick={() => { if (ref.current) { ref.current.currentTime = 0; setPreviewEnded(false); ref.current.play().catch(() => {}) } }}>
-              ↻ Replay 10s preview
+            <button
+              type="button"
+              className="s"
+              onClick={() => {
+                if (ref.current) {
+                  ref.current.currentTime = 0
+                  setPreviewEnded(false)
+                  ref.current.play().catch(() => {})
+                }
+              }}
+            >
+              ↻ Replay {previewLimitSeconds}s preview
             </button>
           </div>
         </div>

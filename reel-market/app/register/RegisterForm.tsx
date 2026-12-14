@@ -4,10 +4,11 @@ import { signUp } from '@/lib/actions'
 import PasswordInput from '@/app/components/PasswordInput'
 
 const META: Record<string, { title: string; sub: string; icon: string; color: string }> = {
-  viewer: { title: 'User Register', sub: 'Watch & buy videos', icon: '👤', color: '#0a84ff' },
-  music_video: { title: 'Music Video Creator', sub: 'Upload & sell music videos', icon: '🎵', color: '#ff375f' },
-  movies: { title: 'Movies Creator', sub: 'Upload & sell movies & series', icon: '🎬', color: '#30d158' },
-  documentaries: { title: 'Documentaries Creator', sub: 'Upload & sell documentaries', icon: '🎥', color: '#bf5af2' },
+  viewer: { title: 'User Register', sub: 'Watch, pay & download videos', icon: '👤', color: '#0a84ff' },
+  content_creator: { title: 'Content Creator', sub: 'Short videos · TikTok style', icon: '📱', color: '#ff9f0a' },
+  music_video: { title: 'Music Video Creator', sub: 'Music videos · YouTube style', icon: '🎵', color: '#ff375f' },
+  movies: { title: 'Movies Creator', sub: 'Movies & series · Netflix style', icon: '🎬', color: '#30d158' },
+  documentaries: { title: 'Documentaries Creator', sub: 'Documentaries · Netflix style', icon: '🎥', color: '#bf5af2' },
 }
 
 export default function RegisterForm({ initialType, error }: { initialType?: string; error?: string }) {
@@ -31,34 +32,40 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
             <span className="glass-icon" style={{ background: '#0a84ff' }}>👤</span>
             <span className="glass-text">
               <b>User</b>
-              <small>Watch &amp; buy videos</small>
+              <small>Watch, pay &amp; download videos</small>
             </span>
           </button>
 
           <div className="glass-grid">
+            <button type="button" className="glass-tile" onClick={() => setType('content_creator')}>
+              <span className="glass-icon" style={{ background: '#ff9f0a' }}>📱</span>
+              <span className="glass-text">
+                <b>Content Creator</b>
+                <small>Short · TikTok</small>
+              </span>
+            </button>
             <button type="button" className="glass-tile" onClick={() => setType('music_video')}>
               <span className="glass-icon" style={{ background: '#ff375f' }}>🎵</span>
               <span className="glass-text">
                 <b>Music Video</b>
-                <small>Creator</small>
+                <small>YouTube style</small>
               </span>
             </button>
             <button type="button" className="glass-tile" onClick={() => setType('movies')}>
               <span className="glass-icon" style={{ background: '#30d158' }}>🎬</span>
               <span className="glass-text">
                 <b>Movies</b>
-                <small>Creator</small>
+                <small>Netflix style</small>
+              </span>
+            </button>
+            <button type="button" className="glass-tile" onClick={() => setType('documentaries')}>
+              <span className="glass-icon" style={{ background: '#bf5af2' }}>🎥</span>
+              <span className="glass-text">
+                <b>Documentaries</b>
+                <small>Netflix style</small>
               </span>
             </button>
           </div>
-
-          <button type="button" className="glass-pill" onClick={() => setType('documentaries')}>
-            <span className="glass-icon" style={{ background: '#bf5af2' }}>🎥</span>
-            <span className="glass-text">
-              <b>Documentaries</b>
-              <small>Creator · Upload &amp; earn</small>
-            </span>
-          </button>
 
           <p className="glass-foot">
             <small>Already registered? <a href="/login">Log in</a></small>

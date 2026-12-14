@@ -260,3 +260,29 @@ form.inline{display:inline}
   .dock-btn small{font-size:11px;color:rgba(255,255,255,.78)}
   .dock-accent span{background:linear-gradient(135deg,#ff375f,#ff6b6b);width:36px;height:26px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
 }
+
+.sub-pill{padding:6px 12px;font-size:12px;opacity:.88}
+
+/* Netflix-style hero & poster shelves (Movies / Documentaries) */
+.nf-hero{position:relative;min-height:280px;display:flex;align-items:flex-end;overflow:hidden;padding:24px;margin-bottom:20px}
+.nf-hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.nf-hero-scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(11,13,18,.95) 8%,rgba(11,13,18,.55) 55%,rgba(11,13,18,.25) 100%);z-index:1}
+.nf-hero-content{position:relative;z-index:2;max-width:560px}
+.nf-hero-content h1{margin:6px 0 8px;font-size:28px;color:#fff}
+.nf-hero-content p{margin:0 0 14px;color:rgba(255,255,255,.82);font-size:14px}
+.nf-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.2px;color:#ff375f}
+.nf-section{margin-bottom:20px}
+.nf-section h3{margin:0 0 10px}
+.nf-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.nf-row::-webkit-scrollbar{display:none}
+.nf-poster{flex:0 0 175px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:transform .15s ease}
+.nf-poster:hover{transform:scale(1.03)}
+.nf-poster img,.nf-fallback{width:100%;aspect-ratio:2/3;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:34px;background:linear-gradient(135deg,rgba(255,55,95,.2),rgba(10,132,255,.2))}
+.nf-poster-info{padding:10px;display:flex;flex-direction:column;gap:3px}
+.nf-poster-info b{color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* YouTube-style grid (Music Videos) */
+.yt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.yt-card{padding:12px;margin:0;display:flex;flex-direction:column;gap:10px}
+.yt-meta{display:flex;gap:10px;align-items:flex-start}
+.yt-text{display:flex;flex-direction:column;gap:3px;min-width:0}

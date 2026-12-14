@@ -223,3 +223,13 @@ create table if not exists watch_progress (
   updated_at timestamptz default now(),
   primary key (user_id, video_id)
 );
+
+-- ---
+alter table videos add column if not exists content_type text default 'content_creator' check (content_type in ('content_creator','music_video','movies','documentaries'));
+-- ---
+update videos v set content_type = case
+  when u.creator_type in ('content_creator','music_video','movies','documentaries') then u.creator_type
+  when u.creator_type = 'movie' then 'movies'
+  else 'content_creator'
+end
+from users u where u.id = v.creator_id and (v.content_type is null or v.content_type = 'content_creator');

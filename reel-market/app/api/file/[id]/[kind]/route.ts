@@ -4,10 +4,11 @@ import { currentUser } from '@/lib/auth'
 import { serveStored } from '@/lib/storage'
 import { verifyPlaybackToken } from '@/lib/playback'
 
-// Protected streaming-only delivery. No downloads, no external hotlinking, short-lived signed tokens.
-//  kind=thumb   : public for published videos (owner/admin can see any)
-//  kind=preview : streaming-only preview with signed token
-//  kind=full    : streaming-only full video; requires verified purchase (or owner/admin) + signed token
+// Protected streaming & paid-only download delivery with short-lived signed tokens.
+//  kind=thumb    : public for published videos (owner/admin can see any)
+//  kind=preview  : streaming-only preview with signed token
+//  kind=full     : streaming-only full video; requires verified purchase (or owner/admin) + signed token
+//  kind=download : paid-only download; requires verified purchase (or owner/admin) + signed download token
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string; kind: string }> }) {
   const { id, kind } = await params
   if (!/^[0-9a-f-]{36}$/.test(id)) return new Response('Not found', { status: 404 })
@@ -31,12 +32,19 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     return previewFile ? serveStored(req, previewBucket, previewFile) : new Response('Not found', { status: 404 })
   }
 
-  if (kind !== 'full') return new Response('Downloads are disabled', { status: 403 })
+  if (kind !== 'full' && kind !== 'download') return new Response('Not found', { status: 404 })
   if (!v.video_file) return new Response('Not found', { status: 404 })
   if (!me) return new Response('Login required', { status: 401 })
   let allowed = privileged
   if (!allowed) allowed = (await q('select 1 from purchases where video_id=$1 and buyer_id=$2', [id, me.id])).length > 0
   if (!allowed) return new Response('Purchase required', { status: 403 })
+
+  if (kind === 'download') {
+    if (!verifyPlaybackToken(token, id, me.id, 'download')) return new Response('Download link expired', { status: 403 })
+    const safeTitle = String(v.title || 'video').replace(/[^\w.-]+/g, '_')
+    return serveStored(req, 'videos', v.video_file, `${safeTitle}.mp4`)
+  }
+
   if (!fromOurPlayer(req)) return new Response('Streaming only', { status: 403 })
   if (!verifyPlaybackToken(token, id, me.id, 'full')) return new Response('Playback token expired', { status: 403 })
   return serveStored(req, 'videos', v.video_file)
