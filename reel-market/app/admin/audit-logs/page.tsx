@@ -46,7 +46,7 @@ export default async function AuditLogsPage({ searchParams }: { searchParams: Pr
        from audit_logs`),
   ])
 
-  return (<>
+  return (<div>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
       <h2 style={{ margin: 0 }}>📋 Admin Audit Log</h2>
       <Link href="/admin"><button className="s" type="button">← Back to Admin</button></Link>
@@ -75,7 +75,7 @@ export default async function AuditLogsPage({ searchParams }: { searchParams: Pr
           {logs.map(l => (
             <tr key={l.id}>
               <td>{new Date(l.created_at).toLocaleString()}</td>
-              <td>{l.admin_name ?? 'System'}{l.admin_email && <><br /><small>{l.admin_email}</small></>}</td>
+              <td>{l.admin_name ?? 'System'}{l.admin_email && <div><small>{l.admin_email}</small></div>}</td>
               <td><code>{l.action}</code></td>
               <td><small>{l.target ?? '-'}</small></td>
               <td>{l.details ?? '-'}</td>
@@ -85,5 +85,5 @@ export default async function AuditLogsPage({ searchParams }: { searchParams: Pr
       </table>
       {!logs.length && <p><small>No audit log entries match your filter.</small></p>}
     </div>
-  </>)
+  </div>)
 }

@@ -55,7 +55,7 @@ export function BarChart({
           const y = padT + innerH - bh
           const sh = d.sub ? Math.max(2, (d.sub / max) * innerH) : 0
           return (
-            <g key={d.label} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} style={{ cursor: 'pointer' }}>
+            <g key={`${d.label}-${i}`} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} style={{ cursor: 'pointer' }}>
               <rect x={x} y={y} width={barW} height={bh} rx={3} fill={color} opacity={hover === null || hover === i ? 0.92 : 0.4} />
               {subLabel && sh > 0 && (
                 <rect x={x + barW * 0.25} y={padT + innerH - sh} width={barW * 0.5} height={sh} rx={2} fill={subColor} />
@@ -87,8 +87,8 @@ export function HorizontalBars({
       <div className="chart-head"><b>{title}</b></div>
       {!data.length ? <small>No data yet.</small> : (
         <div className="hbars">
-          {data.map(d => (
-            <div key={d.label} className="hbar-row">
+          {data.map((d, i) => (
+            <div key={`${d.label}-${i}`} className="hbar-row">
               <div className="hbar-meta">
                 <span>{d.label}</span>
                 <b>{fmt(d.value)}</b>

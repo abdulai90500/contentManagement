@@ -30,7 +30,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     from videos v join users u on u.id=v.creator_id left join categories c on c.id=v.category_id
     where ${where.join(' and ')} order by ${order} limit 60`, params)
 
-  return (<>
+  return (<div>
     <h2 style={{ margin: '0 0 12px' }}>🔍 Search &amp; Discover</h2>
     <form className="card search-box">
       <div className="search-row">
@@ -75,5 +75,5 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ))}
     </div>
     {!videos.length && <p style={{ textAlign: 'center' }}><small>No videos found.</small></p>}
-  </>)
+  </div>)
 }

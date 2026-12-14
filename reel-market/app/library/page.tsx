@@ -16,7 +16,7 @@ export default async function Library() {
     [me.id]
   )
   const txs = await q('select * from transactions where buyer_id=$1 order by created_at desc', [me.id])
-  return (<>
+  return (<div>
     <h2>📚 My Library ({videos.length})</h2>
     <small style={{ display: 'block', marginBottom: 14 }}>Your unlocked videos stay linked to your account across all devices (streaming only).</small>
     <div className="grid">
@@ -38,5 +38,5 @@ export default async function Library() {
     <div className="card"><table><tbody><tr><th>Date</th><th>Reference</th><th>Amount</th><th>Provider</th><th>Status</th></tr>
       {txs.map(t => <tr key={t.id}><td>{new Date(t.created_at).toLocaleString()}</td><td>{t.reference}</td><td>{money(t.amount)}</td><td>{t.provider}</td><td>{t.status}</td></tr>)}
     </tbody></table></div>
-  </>)
+  </div>)
 }

@@ -46,19 +46,15 @@ export default async function ProfilePage() {
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {me.role === 'creator' && <>
-          <Link href="/dashboard" className="glass-pill"><span className="glass-icon" style={{ background: '#0a84ff' }}>📊</span><span className="glass-text"><b>Creator Dashboard</b><small>Earnings, charts &amp; withdrawals</small></span></Link>
-          <Link href="/my-videos" className="glass-pill"><span className="glass-icon" style={{ background: '#ff375f' }}>🎬</span><span className="glass-text"><b>My Videos</b><small>Manage your uploads</small></span></Link>
-          <Link href="/upload" className="glass-pill"><span className="glass-icon" style={{ background: '#30d158' }}>⬆️</span><span className="glass-text"><b>Upload Video</b><small>Post a new pay-per-view video</small></span></Link>
-        </>}
+        {me.role === 'creator' && <Link href="/dashboard" className="glass-pill"><span className="glass-icon" style={{ background: '#0a84ff' }}>📊</span><span className="glass-text"><b>Creator Dashboard</b><small>Earnings, charts &amp; withdrawals</small></span></Link>}
+        {me.role === 'creator' && <Link href="/my-videos" className="glass-pill"><span className="glass-icon" style={{ background: '#ff375f' }}>🎬</span><span className="glass-text"><b>My Videos</b><small>Manage your uploads</small></span></Link>}
+        {me.role === 'creator' && <Link href="/upload" className="glass-pill"><span className="glass-icon" style={{ background: '#30d158' }}>⬆️</span><span className="glass-text"><b>Upload Video</b><small>Post a new pay-per-view video</small></span></Link>}
         {me.role === 'viewer' && (
           <Link href="/library" className="glass-pill"><span className="glass-icon" style={{ background: '#30d158' }}>📚</span><span className="glass-text"><b>My Library</b><small>Watch your unlocked videos</small></span></Link>
         )}
-        {me.role === 'admin' && <>
-          <Link href="/admin" className="glass-pill"><span className="glass-icon" style={{ background: '#0a84ff' }}>🛡️</span><span className="glass-text"><b>Admin Dashboard</b><small>Approvals, users, revenue &amp; charts</small></span></Link>
-          <Link href="/admin/add-user" className="glass-pill"><span className="glass-icon" style={{ background: '#30d158' }}>➕</span><span className="glass-text"><b>Add User</b><small>Create creator, viewer, or admin</small></span></Link>
-          <Link href="/admin/audit-logs" className="glass-pill"><span className="glass-icon" style={{ background: '#bf5af2' }}>📋</span><span className="glass-text"><b>Audit Log</b><small>Track all admin activity</small></span></Link>
-        </>}
+        {me.role === 'admin' && <Link href="/admin" className="glass-pill"><span className="glass-icon" style={{ background: '#0a84ff' }}>🛡️</span><span className="glass-text"><b>Admin Dashboard</b><small>Approvals, users, revenue &amp; charts</small></span></Link>}
+        {me.role === 'admin' && <Link href="/admin/add-user" className="glass-pill"><span className="glass-icon" style={{ background: '#30d158' }}>➕</span><span className="glass-text"><b>Add User</b><small>Create creator, viewer, or admin</small></span></Link>}
+        {me.role === 'admin' && <Link href="/admin/audit-logs" className="glass-pill"><span className="glass-icon" style={{ background: '#bf5af2' }}>📋</span><span className="glass-text"><b>Audit Log</b><small>Track all admin activity</small></span></Link>}
         <form action={signOut} style={{ marginTop: 8 }}>
           <button className="s" style={{ width: '100%', padding: '13px 18px' }}>Log out</button>
         </form>

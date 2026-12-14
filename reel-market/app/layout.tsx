@@ -21,17 +21,13 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <nav>
             <Link href="/">🏠 Home</Link>
             <Link href="/search">🔍 Search</Link>
-            {me.role === 'creator' && <>
-              <Link href="/dashboard">📊 Dashboard</Link>
-              <Link href="/my-videos">🎬 My videos</Link>
-              <Link href="/upload">⬆️ Upload</Link>
-            </>}
+            {me.role === 'creator' && <Link href="/dashboard">📊 Dashboard</Link>}
+            {me.role === 'creator' && <Link href="/my-videos">🎬 My videos</Link>}
+            {me.role === 'creator' && <Link href="/upload">⬆️ Upload</Link>}
             {me.role === 'viewer' && <Link href="/library">📚 My library</Link>}
-            {me.role === 'admin' && <>
-              <Link href="/admin">🛡️ Admin</Link>
-              <Link href="/admin/add-user">➕ Add user</Link>
-              <Link href="/admin/audit-logs">📋 Audit log</Link>
-            </>}
+            {me.role === 'admin' && <Link href="/admin">🛡️ Admin</Link>}
+            {me.role === 'admin' && <Link href="/admin/add-user">➕ Add user</Link>}
+            {me.role === 'admin' && <Link href="/admin/audit-logs">📋 Audit log</Link>}
             <Link href="/profile">👤 Profile</Link>
           </nav>
           <form action={signOut} className="sb-foot">

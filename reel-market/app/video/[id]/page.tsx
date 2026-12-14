@@ -54,7 +54,7 @@ export default async function VideoPage({ params, searchParams }: { params: Prom
   const dlToken = owned && me ? createPlaybackToken(id, me.id, 'download') : null
   const previewToken = !owned ? createPlaybackToken(id, me?.id ?? 'guest', 'preview') : null
 
-  return (<>
+  return (<div>
     <div className="card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
         <div>
@@ -132,7 +132,7 @@ export default async function VideoPage({ params, searchParams }: { params: Prom
       <h3>Comments {owned ? `(${comments.length})` : '(Purchasers Only)'}</h3>
       {!owned ? (
         <p><small>🔒 Only verified purchasers can read and post comments. Unlock this video above to join the conversation.</small></p>
-      ) : (<>
+      ) : (<div>
         <form action={addComment} style={{ marginBottom: 14 }}>
           <input type="hidden" name="video_id" value={id} />
           <input name="body" maxLength={1000} placeholder="Write a comment..." required />
@@ -171,7 +171,7 @@ export default async function VideoPage({ params, searchParams }: { params: Prom
           </div>
         ))}
         {!topComments.length && <small>No comments yet. Be the first verified purchaser to comment!</small>}
-      </>)}
+      </div>)}
     </div>
-  </>)
+  </div>)
 }

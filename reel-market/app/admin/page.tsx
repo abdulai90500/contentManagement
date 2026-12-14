@@ -45,7 +45,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const gross = sum(ok, 'amount'), fee = sum(coms, 'amount')
   const day = (d: number) => sum(ok.filter(t => Date.now() - +new Date(t.created_at) < d * 864e5), 'amount')
   const pending = videos.filter(v => v.status === 'pending')
-  return (<>
+  return (<div>
     {added && <p style={{ color: '#6bffb0' }}>User created.</p>}
     {reset_link && <div className="card"><b>One-time password reset link (valid 1 hour). Send it to the user:</b><br /><input readOnly value={reset_link} /></div>}
     <div className="stats">
@@ -100,8 +100,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
     <h3>Users <Link href="/admin/add-user" style={{ fontSize: 14 }}>+ Add user</Link></h3>
     <div className="card"><table><tbody><tr><th>User</th><th>Email</th><th>Role / type</th><th>NIN</th><th>Status</th><th></th></tr>
-      {users.map(u => <tr key={u.id}><td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{u.photo_file && <img src={`/api/avatar/${u.id}`} alt="" className="avatar" />}<div>{u.full_name}{u.username && <><br /><small>@{u.username}</small></>}</div></div></td><td>{u.email}</td>
-        <td>{u.role}{u.creator_type ? ' / ' + u.creator_type : ''}{u.channel_url && <> · <a href={u.channel_url} target="_blank" rel="noreferrer">channel</a></>}</td>
+      {users.map(u => <tr key={u.id}><td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{u.photo_file && <img src={`/api/avatar/${u.id}`} alt="" className="avatar" />}<div>{u.full_name}{u.username && <div><small>@{u.username}</small></div>}</div></div></td><td>{u.email}</td>
+        <td>{u.role}{u.creator_type ? ' / ' + u.creator_type : ''}{u.channel_url && <span> · <a href={u.channel_url} target="_blank" rel="noreferrer">channel</a></span>}</td>
         <td>{u.nin ?? '-'}</td><td>{u.status}</td><td>
         <form action={adminResetLink} className="inline"><input type="hidden" name="id" value={u.id} /><button className="s">Reset password</button></form>{' '}
         {u.role !== 'admin' && <form action={setUserStatus} className="inline"><input type="hidden" name="id" value={u.id} /><input type="hidden" name="status" value={u.status === 'active' ? 'suspended' : 'active'} /><button className="s">{u.status === 'active' ? 'Suspend' : 'Activate'}</button></form>}</td></tr>)}
@@ -147,5 +147,5 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     <div className="card"><table><tbody><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr>
       {logs.map(l => <tr key={l.id}><td>{new Date(l.created_at).toLocaleString()}</td><td>{name(l.admin_id)}</td><td><code>{l.action}</code></td><td><small>{l.target}</small></td><td>{l.details ?? '-'}</td></tr>)}
     </tbody></table></div>
-  </>)
+  </div>)
 }

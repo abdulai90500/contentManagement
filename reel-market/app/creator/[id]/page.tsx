@@ -19,7 +19,7 @@ export default async function CreatorProfile({ params }: { params: Promise<{ id:
   )
   const totalViews = videos.reduce((a, v) => a + Number(v.views || 0), 0)
 
-  return (<>
+  return (<div>
     <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
       {creator.photo_file ? (
         <img src={`/api/avatar/${creator.id}`} alt="" className="avatar" style={{ width: 68, height: 68 }} />
@@ -51,5 +51,5 @@ export default async function CreatorProfile({ params }: { params: Promise<{ id:
       ))}
     </div>
     {!videos.length && <p><small>No published videos yet.</small></p>}
-  </>)
+  </div>)
 }

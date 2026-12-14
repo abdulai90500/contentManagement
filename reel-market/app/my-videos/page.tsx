@@ -22,7 +22,7 @@ export default async function MyVideos({ searchParams }: { searchParams: Promise
     where ${where}
     order by v.created_at desc`, params)
 
-  return (<>
+  return (<div>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
       <h2 style={{ margin: 0 }}>My videos ({videos.length})</h2>
       <Link href="/upload"><button>+ Upload video</button></Link>
@@ -60,5 +60,5 @@ export default async function MyVideos({ searchParams }: { searchParams: Promise
       ))}
     </div>
     {!videos.length && <p>You have not uploaded any videos yet. <Link href="/upload">Upload your first video</Link>.</p>}
-  </>)
+  </div>)
 }

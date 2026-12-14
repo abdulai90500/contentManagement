@@ -34,7 +34,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   ])
   const net = Number(tot.gross) - Number(tot.fees)
   const cost = (id: string) => Number(costs.find(c => c.video_id === id)?.cost ?? 0)
-  return (<>
+  return (<div>
     {uploaded && <p style={{ color: '#6bffb0' }}>Video uploaded. It will go live after an admin approves it.</p>}
     <div className="stats">
       <div className="stat">Total videos uploaded<b>{tot.videos}</b></div>
@@ -82,5 +82,5 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <div className="card"><table><tbody><tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th><th>Reference</th></tr>
       {wds.map(w => <tr key={w.id}><td>{new Date(w.created_at).toLocaleDateString()}</td><td>{$(w.amount)}</td><td>{w.method}</td><td>{w.status}</td><td>{w.reference}</td></tr>)}
     </tbody></table></div>
-  </>)
+  </div>)
 }
