@@ -4,6 +4,7 @@ import { currentUser } from '@/lib/auth'
 import { signOut } from '@/lib/actions'
 
 export const metadata = { title: 'Reel Market', description: 'Creator video marketplace' }
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' as const }
 export const dynamic = 'force-dynamic'
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
@@ -41,6 +42,14 @@ export default async function Layout({ children }: { children: React.ReactNode }
             <button className="s">Log out</button>
           </form>
         </aside>
+
+        <header className="mobile-top">
+          <Link href="/" className="brand">🎬 Reel Market</Link>
+          <Link href="/profile" className="mobile-user">
+            {me.photo_file && <img src={`/api/avatar/${me.id}`} alt="" className="avatar" style={{ width: 26, height: 26 }} />}
+            <small>{me.username ? `@${me.username}` : me.role}</small>
+          </Link>
+        </header>
 
         <main>{children}</main>
 

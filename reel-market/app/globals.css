@@ -286,3 +286,55 @@ form.inline{display:inline}
 .yt-card{padding:12px;margin:0;display:flex;flex-direction:column;gap:10px}
 .yt-meta{display:flex;gap:10px;align-items:flex-start}
 .yt-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+
+/* Mobile top bar (hidden on desktop) */
+.mobile-top{display:none}
+html,body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+.card:has(> table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+@media (max-width:760px){
+  input,textarea,select{font-size:16px}
+  .mobile-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 16px;
+    position:sticky;
+    top:0;
+    z-index:40;
+    background:rgba(15,17,23,.72);
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+    border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .mobile-top .brand{font-weight:700;font-size:17px;color:#fff}
+  .mobile-user{display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff}
+  .shell main{margin:12px auto calc(92px + env(safe-area-inset-bottom, 0px));padding:0 12px}
+  .card{border-radius:20px;padding:14px}
+  .card > table{min-width:520px}
+  td,th{padding:8px 6px;font-size:13px;white-space:nowrap}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{border-radius:18px;padding:12px}
+  .stat b{font-size:18px}
+  .split-img{min-height:190px;max-height:220px}
+  .split-overlay{padding:20px}
+  .split-overlay h1{font-size:24px}
+  .split-overlay p{font-size:14px}
+  .split-form{padding:20px 14px 36px;align-items:flex-start}
+  .nf-hero{min-height:220px;padding:18px}
+  .nf-hero-content h1{font-size:22px}
+  .nf-poster{flex:0 0 142px}
+  .tiktok-stage video{max-height:66vh;min-height:260px;object-fit:contain}
+  .tiktok-rail{right:8px;bottom:58px;gap:10px}
+  .rail-circle{width:38px;height:38px;font-size:16px}
+  .bottom-dock{bottom:calc(10px + env(safe-area-inset-bottom, 0px));left:10px;right:10px;padding:7px 8px}
+}
+
+@media (max-width:520px){
+  .grid,.yt-grid{grid-template-columns:1fr}
+  .search-row{flex-direction:column;align-items:stretch}
+  .search-row button{width:100%}
+  .glass-tile{min-height:118px;padding:14px;border-radius:22px}
+  .glass-pill{padding:14px 15px;border-radius:22px}
+  .glass-icon{width:40px;height:40px;font-size:18px}
+}
