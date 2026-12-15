@@ -39,8 +39,10 @@ export async function signUp(f: FormData) {
   const back = '/register?type=' + (type === 'admin' ? 'viewer' : type)
   if (s(f, 'password') !== s(f, 'confirm_password')) fail(back, 'Passwords do not match')
   let id = ''
-  try { id = await createUser(f, false) } catch (e) { fail(back, e) }
-  await createSession(id)
+  try {
+    id = await createUser(f, false)
+    await createSession(id)
+  } catch (e) { fail(back, e) }
   redirect((CREATOR_TYPES as readonly string[]).includes(type) ? '/dashboard' : '/')
 }
 
@@ -106,7 +108,7 @@ export async function signIn(f: FormData) {
   const [u] = await q('select id,email,password_hash,status,role from users where email=$1 or lower(username)=$1', [id])
   if (!u || !verifyPassword(s(f, 'password'), u.password_hash)) fail('/login', 'Wrong email/username or password')
   if (u.status !== 'active') fail('/login', 'Account suspended')
-  await createSession(u.id)
+  try { await createSession(u.id) } catch (e) { fail('/login', e) }
   if (u.role === 'admin') await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [u.id, 'admin_login', u.id, u.email])
   redirect(u.role === 'admin' ? '/admin' : u.role === 'creator' ? '/dashboard' : '/')
 }

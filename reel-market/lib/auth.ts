@@ -32,16 +32,18 @@ export async function createSession(userId: string) {
 }
 export async function destroySession() { (await cookies()).delete(COOKIE) }
 
-// Returns the logged-in, active user or null. Suspended users are treated as logged out.
+// Returns the logged-in, active user or null. Invalid/expired sessions or missing AUTH_SECRET are treated as logged out.
 export async function currentUser(): Promise<User | null> {
+  if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 16) return null
   const token = (await cookies()).get(COOKIE)?.value
   if (!token) return null
   const i = token.lastIndexOf('.')
+  if (i <= 0) return null
   const payload = token.slice(0, i), sig = token.slice(i + 1)
   const expected = sign(payload)
   if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null
   const [id, exp] = payload.split('.')
-  if (Number(exp) < Date.now() / 1000) return null
+  if (!id || !Number.isFinite(Number(exp)) || Number(exp) < Date.now() / 1000) return null
   const rows = await q<User>('select id,email,username,full_name,photo_file,role,creator_type,status from users where id=$1', [id])
   return rows[0]?.status === 'active' ? rows[0] : null
 }
