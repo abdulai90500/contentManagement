@@ -233,3 +233,17 @@ update videos v set content_type = case
   else 'content_creator'
 end
 from users u where u.id = v.creator_id and (v.content_type is null or v.content_type = 'content_creator');
+
+-- ---
+alter table stored_files add column if not exists total_bytes bigint default 0;
+-- ---
+alter table stored_files add column if not exists chunk_count int default 0;
+-- ---
+create table if not exists stored_chunks (
+  name text not null references stored_files(name) on delete cascade,
+  idx int not null,
+  byte_offset bigint not null,
+  byte_length int not null,
+  data_base64 text not null,
+  primary key (name, idx)
+);

@@ -119,9 +119,19 @@ export async function createVideo(f: FormData) {
   const me = await requireRole('creator')
   let id: string
   try {
-    const video_file = await saveFile('videos', f.get('video'))
-    const preview_file = await saveFile('previews', f.get('preview'))
-    const thumbnail_file = await saveFile('thumbnails', f.get('thumbnail'))
+    const preVideo = s(f, 'video_file_name')
+    const prePreview = s(f, 'preview_file_name')
+    const preThumb = s(f, 'thumbnail_file_name')
+    const verifyStored = async (name: string, bucket: string) => {
+      if (!name) return null
+      const [row] = await q('select name from stored_files where name=$1 and bucket=$2', [name, bucket])
+      if (!row) throw new Error(`Uploaded ${bucket} file missing in database`)
+      return row.name as string
+    }
+    const video_file = preVideo ? await verifyStored(preVideo, 'videos') : await saveFile('videos', f.get('video'))
+    if (!video_file) throw new Error('Video file is required')
+    const preview_file = prePreview ? await verifyStored(prePreview, 'previews') : await saveFile('previews', f.get('preview'))
+    const thumbnail_file = preThumb ? await verifyStored(preThumb, 'thumbnails') : await saveFile('thumbnails', f.get('thumbnail'))
     const rawType = s(f, 'content_type') || me.creator_type || 'content_creator'
     const content_type = (CREATOR_TYPES as readonly string[]).includes(rawType) ? rawType : 'content_creator'
     const [v] = await q(`insert into videos(creator_id,title,description,category_id,content_type,tags,price,duration_seconds,allow_download,status,video_file,preview_file,thumbnail_file)

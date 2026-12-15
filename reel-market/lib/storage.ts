@@ -1,37 +1,40 @@
-import { mkdir, writeFile, stat } from 'fs/promises'
-import { createReadStream } from 'fs'
-import { Readable } from 'stream'
 import path from 'path'
 import { randomUUID } from 'crypto'
 import { q } from './db'
 
-// Storage adapter:
-// - On Vercel (read-only /var/task) and for avatars/thumbnails: stores files in Postgres (stored_files).
-// - Locally for videos/previews: stores files in ./.storage so large files stay off the DB.
-// For large production videos on Vercel, swap this adapter to Cloudflare R2 / S3 / Vercel Blob.
+// Online Neon Postgres storage adapter (works on Vercel and locally with chunked streaming).
 export type Bucket = 'videos' | 'previews' | 'thumbnails' | 'avatars'
-const ROOT = path.join(process.cwd(), '.storage')
-const useDb = (b: Bucket) => Boolean(process.env.VERCEL) || b === 'avatars' || b === 'thumbnails'
-export const filePath = (b: Bucket, name: string) => path.join(ROOT, b, path.basename(name))
 
 const TYPES: Record<string, string> = {
-  '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime',
-  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif',
+  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.mkv': 'video/x-matroska', '.3gp': 'video/3gpp',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif',
+}
+const VIDEO_EXTS = new Set(['.mp4', '.m4v', '.webm', '.mov', '.mkv', '.avi', '.3gp'])
+const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'])
+
+export function isAllowedFile(bucket: Bucket, fileName: string, mimeType: string) {
+  const ext = path.extname(fileName || '').toLowerCase()
+  if (bucket === 'thumbnails' || bucket === 'avatars') {
+    return mimeType.startsWith('image/') || IMAGE_EXTS.has(ext)
+  }
+  return mimeType.startsWith('video/') || VIDEO_EXTS.has(ext)
+}
+
+export function resolveContentType(fileName: string, mimeType: string, bucket: Bucket) {
+  if (mimeType && mimeType !== 'application/octet-stream') return mimeType
+  return TYPES[path.extname(fileName || '').toLowerCase()] || (bucket === 'thumbnails' || bucket === 'avatars' ? 'image/jpeg' : 'video/mp4')
 }
 
 export async function saveFile(bucket: Bucket, file: FormDataEntryValue | null): Promise<string | null> {
   if (!(file instanceof File) || file.size === 0) return null
-  const ok = bucket === 'thumbnails' || bucket === 'avatars' ? file.type.startsWith('image/') : file.type.startsWith('video/')
-  if (!ok) throw new Error(`Invalid file type for ${bucket}`)
+  if (!isAllowedFile(bucket, file.name, file.type)) throw new Error(`Invalid file type for ${bucket}`)
   const name = `${randomUUID()}-${file.name.replace(/[^\w.-]/g, '_')}`
   const buf = Buffer.from(await file.arrayBuffer())
-  if (useDb(bucket)) {
-    const type = file.type || TYPES[path.extname(name).toLowerCase()] || 'application/octet-stream'
-    await q('insert into stored_files(name,bucket,content_type,data_base64) values ($1,$2,$3,$4)', [name, bucket, type, buf.toString('base64')])
-    return name
-  }
-  await mkdir(path.join(ROOT, bucket), { recursive: true })
-  await writeFile(filePath(bucket, name), buf)
+  const type = resolveContentType(file.name, file.type, bucket)
+  await q(
+    'insert into stored_files(name,bucket,content_type,data_base64,total_bytes,chunk_count) values ($1,$2,$3,$4,$5,0)',
+    [name, bucket, type, buf.toString('base64'), buf.length]
+  )
   return name
 }
 
@@ -55,30 +58,82 @@ function serveBuffer(req: Request, buf: Buffer, contentType: string, downloadNam
   return new Response(new Uint8Array(slice), { status, headers })
 }
 
-// Streams a file from DB or local disk with HTTP Range support so browsers can seek.
+const MAX_RANGE_BYTES = 2 * 1024 * 1024
+
+// Streams a file from Neon Postgres with HTTP Range support and chunked streaming.
 export async function serveStored(req: Request, bucket: Bucket, name: string, downloadName?: string) {
   const safe = path.basename(name)
-  if (!useDb(bucket)) {
-    const p = filePath(bucket, safe)
-    try {
-      const st = await stat(p)
-      let start = 0, end = st.size - 1, status = 200
-      const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') ?? '')
-      if (m && (m[1] || m[2])) {
-        if (m[1]) { start = +m[1]; if (m[2]) end = Math.min(+m[2], end) } else { start = Math.max(st.size - +m[2], 0) }
-        if (start > end) return new Response('Bad range', { status: 416 })
-        status = 206
-      }
-      const headers: Record<string, string> = {
-        'Content-Type': TYPES[path.extname(p).toLowerCase()] ?? 'application/octet-stream',
-        'Accept-Ranges': 'bytes', 'Content-Length': String(end - start + 1), 'Cache-Control': 'private, no-store',
-      }
-      if (status === 206) headers['Content-Range'] = `bytes ${start}-${end}/${st.size}`
-      if (downloadName) headers['Content-Disposition'] = `attachment; filename="${downloadName.replace(/"/g, '')}"`
-      return new Response(Readable.toWeb(createReadStream(p, { start, end })) as ReadableStream, { status, headers })
-    } catch { /* fall through to DB */ }
-  }
-  const [row] = await q('select content_type, data_base64 from stored_files where name=$1 and bucket=$2', [safe, bucket])
+  const [row] = await q(
+    'select content_type, data_base64, total_bytes, chunk_count from stored_files where name=$1 and bucket=$2',
+    [safe, bucket]
+  )
   if (!row) return new Response('Not found', { status: 404 })
-  return serveBuffer(req, Buffer.from(row.data_base64, 'base64'), row.content_type, downloadName)
+
+  const chunkCount = Number(row.chunk_count || 0)
+  if (chunkCount === 0) {
+    return serveBuffer(req, Buffer.from(row.data_base64, 'base64'), row.content_type, downloadName)
+  }
+
+  const total = Number(row.total_bytes || 0)
+  if (total <= 0) return new Response('Not found', { status: 404 })
+
+  const rangeHeader = req.headers.get('range')
+  if (rangeHeader) {
+    const m = /bytes=(\d*)-(\d*)/.exec(rangeHeader)
+    let start = 0, end = total - 1
+    if (m && (m[1] || m[2])) {
+      if (m[1]) { start = +m[1]; if (m[2]) end = Math.min(+m[2], total - 1) }
+      else { start = Math.max(total - +m[2], 0) }
+    }
+    if (start > end || start >= total) return new Response('Bad range', { status: 416 })
+    // Keep each HTTP 206 response <= 2 MB so it never hits serverless buffered limits.
+    end = Math.min(end, start + MAX_RANGE_BYTES - 1)
+
+    const chunks = await q(
+      `select idx, byte_offset, byte_length, data_base64 from stored_chunks
+       where name=$1 and byte_offset <= $2 and (byte_offset + byte_length - 1) >= $3
+       order by idx`,
+      [safe, end, start]
+    )
+    const parts: Buffer[] = []
+    for (const c of chunks) {
+      const cBuf = Buffer.from(c.data_base64, 'base64')
+      const cStart = Number(c.byte_offset)
+      const sliceStart = Math.max(0, start - cStart)
+      const sliceEnd = Math.min(cBuf.length, end - cStart + 1)
+      if (sliceEnd > sliceStart) parts.push(cBuf.subarray(sliceStart, sliceEnd))
+    }
+    const out = Buffer.concat(parts)
+    const headers: Record<string, string> = {
+      'Content-Type': row.content_type,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(out.length),
+      'Content-Range': `bytes ${start}-${start + out.length - 1}/${total}`,
+      'Cache-Control': 'private, no-store',
+    }
+    if (downloadName) headers['Content-Disposition'] = `attachment; filename="${downloadName.replace(/"/g, '')}"`
+    return new Response(new Uint8Array(out), { status: 206, headers })
+  }
+
+  // Full download / un-ranged stream: pull one chunk at a time from Neon into a ReadableStream.
+  let idx = 0
+  const stream = new ReadableStream({
+    async pull(controller) {
+      if (idx >= chunkCount) {
+        controller.close()
+        return
+      }
+      const [c] = await q('select data_base64 from stored_chunks where name=$1 and idx=$2', [safe, idx])
+      idx++
+      if (c) controller.enqueue(new Uint8Array(Buffer.from(c.data_base64, 'base64')))
+    },
+  })
+  const headers: Record<string, string> = {
+    'Content-Type': row.content_type,
+    'Accept-Ranges': 'bytes',
+    'Content-Length': String(total),
+    'Cache-Control': 'private, no-store',
+  }
+  if (downloadName) headers['Content-Disposition'] = `attachment; filename="${downloadName.replace(/"/g, '')}"`
+  return new Response(stream, { status: 200, headers })
 }
