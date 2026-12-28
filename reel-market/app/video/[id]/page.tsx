@@ -107,7 +107,7 @@ export default async function VideoPage({ params, searchParams }: { params: Prom
           <small style={{ display: 'block', marginBottom: 8 }}>Pay once to unlock full streaming, downloading, likes, and purchaser-only comments.</small>
           <input type="hidden" name="video_id" value={id} />
           <select name="provider" defaultValue="monime">
-            <option value="monime">Monime (Recommended · SLE)</option>
+            <option value="monime">Reel Market Pay (Recommended · SLE)</option>
             <option value="orange_money">Orange Money</option>
             <option value="afrimoney">Afrimoney</option>
           </select>

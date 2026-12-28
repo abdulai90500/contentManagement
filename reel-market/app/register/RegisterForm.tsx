@@ -20,10 +20,24 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
 
   if (!type) {
     return (
-      <div className="glass-bg">
-        <div className="glass-panel">
+      <div className="monime-auth monime-register">
+        <aside className="monime-auth-visual">
+          <a href="/" className="monime-brand" aria-label="Reel Market home">
+            <span className="monime-brand-mark">R</span>
+            <span>Reel Market</span>
+          </a>
+          <div className="monime-auth-copy">
+            <span className="monime-kicker">START GROWING TODAY</span>
+            <h1>Upload, stream,<br />and earn.</h1>
+            <p>Create your Reel Market account and share videos with audiences across Sierra Leone.</p>
+          </div>
+          <div className="monime-orbit orbit-one" />
+          <div className="monime-orbit orbit-two" />
+        </aside>
+        <main className="monime-auth-form">
+        <div className="glass-panel monime-register-panel">
           <div className="glass-header">
-            <h2>Create Account</h2>
+            <h2>Sign up</h2>
             <small>Choose your account type</small>
           </div>
           {error && <p className="err" style={{ textAlign: 'center' }}>{error}</p>}
@@ -71,16 +85,31 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
             <small>Already registered? <a href="/login">Log in</a></small>
           </p>
         </div>
+        </main>
       </div>
     )
   }
 
   const info = META[type]
   return (
-    <div className="glass-bg">
+    <div className="monime-auth monime-register">
+      <aside className="monime-auth-visual">
+        <a href="/" className="monime-brand" aria-label="Reel Market home">
+          <span className="monime-brand-mark">R</span>
+          <span>Reel Market</span>
+        </a>
+        <div className="monime-auth-copy">
+          <span className="monime-kicker">CREATE YOUR ACCOUNT</span>
+          <h1>Your videos.<br />Your audience.</h1>
+          <p>Join Reel Market and start sharing, watching, and earning.</p>
+        </div>
+        <div className="monime-orbit orbit-one" />
+        <div className="monime-orbit orbit-two" />
+      </aside>
+      <main className="monime-auth-form monime-register-form">
       <form
         action={signUp}
-        className="glass-panel glass-form"
+        className="glass-panel glass-form monime-signup-form"
         onSubmit={e => { if (pw !== pw2) e.preventDefault() }}
       >
         <div className="glass-form-top">
@@ -110,6 +139,7 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
           <small>Already registered? <a href="/login">Log in</a></small>
         </p>
       </form>
+      </main>
     </div>
   )
 }

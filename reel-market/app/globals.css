@@ -192,7 +192,72 @@ form.inline{display:inline}
 .glass-back:hover{background:rgba(255,255,255,.2)}
 .glass-foot{text-align:center;margin:6px 0 0}
 
+/* Reel Market-inspired authentication and balance surfaces */
+.monime-auth{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:minmax(380px,44%) 1fr;
+  background:#f7f8fa;
+  color:#17212b;
+}
+.monime-auth-visual{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:48px 64px;
+  background:
+    linear-gradient(135deg,rgba(7,27,25,.94) 0%,rgba(7,27,25,.72) 52%,rgba(7,27,25,.18) 100%),
+    url('/hero.jpg') center/cover no-repeat;
+  color:#fff;
+}
+.monime-brand{position:absolute;top:36px;left:64px;display:flex;align-items:center;gap:9px;color:#fff;font-size:24px;font-weight:800;letter-spacing:-1px}
+.monime-brand-mark{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:50% 50% 50% 12%;background:#79e5b9;color:#092a24;font-family:Georgia,serif;font-size:27px;font-weight:700}
+.monime-auth-copy{position:relative;z-index:3;max-width:520px}
+.monime-kicker{display:block;margin-bottom:18px;font-size:12px;letter-spacing:.16em;font-weight:800;color:#79e5b9}
+.monime-auth-copy h1{margin:0 0 20px;font-size:clamp(42px,5vw,68px);line-height:.98;letter-spacing:-3px}
+.monime-auth-copy p{max-width:430px;margin:0;color:rgba(255,255,255,.72);font-size:18px;line-height:1.6}
+.monime-orbit{position:absolute;border:1px solid rgba(121,229,185,.18);border-radius:50%;transform:rotate(-20deg)}
+.orbit-one{width:480px;height:480px;right:-220px;top:-130px}
+.orbit-two{width:620px;height:620px;left:-390px;bottom:-390px}
+.monime-card-preview{position:absolute;right:-34px;bottom:72px;z-index:4;width:290px;padding:22px;border-radius:20px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px);transform:rotate(-5deg);display:flex;flex-direction:column;gap:18px}
+.monime-card-preview div{display:flex;flex-direction:column;gap:5px}.monime-card-preview small{font-size:9px;letter-spacing:.12em;color:rgba(255,255,255,.62)}.monime-card-preview strong{font-size:20px}.monime-card-preview>span{font-size:12px;color:rgba(255,255,255,.72)}
+.monime-auth-form{display:flex;align-items:center;justify-content:center;padding:48px 24px}
+.monime-form-card{width:100%;max-width:440px}
+.monime-form-card h2{margin:0 0 8px;color:#17212b;font-size:32px;letter-spacing:-1px}
+.monime-form-subtitle{margin:0 0 32px;color:#778188}
+.monime-form-card label,.monime-label-row label{display:block;margin-bottom:7px;font-size:13px;font-weight:700;color:#34413f}
+.monime-form-card input{height:52px;margin:0 0 18px;padding:0 15px;border:1px solid #dfe5e2;border-radius:10px;background:#fff;color:#17212b;font-size:15px}
+.monime-form-card input:focus{border-color:#4dbd91;box-shadow:0 0 0 3px rgba(77,189,145,.12)}
+.monime-label-row{display:flex;justify-content:space-between;align-items:center}.monime-label-row a,.monime-form-foot a{color:#168a66;font-weight:700}
+.monime-primary{width:100%;height:52px;margin-top:4px;border-radius:10px;background:#123e35;font-size:15px}
+.monime-form-foot{text-align:center;margin:22px 0 0;color:#778188}.monime-mobile-brand{display:none}
+.monime-register-panel{max-width:430px}
+.monime-register-panel .glass-pill,.monime-register-panel .glass-tile{background:#fff;border-color:#e3e8e5;color:#17212b;box-shadow:0 8px 28px rgba(20,44,38,.07)}
+.monime-register-panel .glass-text b{color:#17212b}.monime-register-panel .glass-text small{color:#778188}.monime-register-panel .glass-header h2{color:#17212b}.monime-register-panel .glass-header small{color:#778188}
+.monime-register-form{overflow-y:auto}.monime-signup-form{background:#fff;border-color:#e3e8e5;color:#17212b;box-shadow:0 18px 50px rgba(20,44,38,.10)}
+.monime-signup-form input{background:#fff;color:#17212b;border-color:#dfe5e2}.monime-signup-form h2{color:#17212b}.monime-signup-form small{color:#778188}.monime-signup-form .pw-eye{color:#778188}.monime-signup-form .pw-eye:hover{color:#17212b}
+.monime-signup-form button[type="submit"]{background:#123e35;color:#fff;border-radius:10px}
+
+.monime-dashboard{color:#17212b}
+.monime-dashboard-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.monime-dashboard-head h1{margin:3px 0 0;font-size:32px;color:#17212b}.monime-dashboard-eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;color:#168a66}
+.monime-action-link{padding:10px 16px;border-radius:999px;background:#123e35;color:#fff;font-size:13px;font-weight:700}
+.monime-balance-card{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;padding:26px 28px;border-radius:22px;background:linear-gradient(135deg,#123e35,#1c6855);color:#fff;box-shadow:0 14px 34px rgba(18,62,53,.18)}
+.monime-balance-card>div:first-child{display:flex;flex-direction:column;gap:8px}.monime-balance-card small{color:rgba(255,255,255,.68)}.monime-balance-card strong{font-size:38px;letter-spacing:-1.5px}
+.monime-balance-meta{display:flex;gap:28px}.monime-balance-meta span{display:flex;flex-direction:column;gap:5px}.monime-balance-meta b{font-size:16px}
+.monime-dashboard .card{background:rgba(255,255,255,.92);border:1px solid #e5e9e7;box-shadow:0 8px 24px rgba(20,44,38,.06);color:#17212b}
+.monime-dashboard input,.monime-dashboard select{background:#fff;color:#17212b;border-color:#dde5e1}.monime-dashboard small{color:#778188}.monime-dashboard table{color:#34413f}.monime-dashboard th{color:#778188;font-size:12px}.monime-dashboard td,.monime-dashboard th{border-bottom-color:#edf0ee}
+
 @media (max-width:860px){
+  .monime-auth{display:block;min-height:100vh;background:#fff}
+  .monime-auth-visual{min-height:230px;height:230px;padding:82px 24px 28px}
+  .monime-brand{top:24px;left:24px;font-size:20px}.monime-brand-mark{width:30px;height:30px;font-size:23px}
+  .monime-auth-copy h1{font-size:34px;letter-spacing:-2px;margin-bottom:10px}.monime-kicker{margin-bottom:10px}.monime-auth-copy p{font-size:14px;line-height:1.45}.monime-card-preview{display:none}
+  .monime-auth-form{align-items:flex-start;padding:30px 20px 48px}.monime-form-card h2{font-size:28px}.monime-form-subtitle{margin-bottom:24px}
+  .monime-register{background:#fff}.monime-register-panel{max-width:none}.monime-register-form{padding:20px 14px 40px}.monime-signup-form{padding:18px 16px}
+  .monime-dashboard-head{margin-top:4px}.monime-dashboard-head h1{font-size:26px}.monime-balance-card{padding:22px;align-items:flex-start}.monime-balance-card strong{font-size:30px}.monime-balance-meta{gap:14px}.monime-balance-meta b{font-size:13px}
   .charts-grid,.split{grid-template-columns:1fr}
   .split-img{min-height:220px}
   .split-overlay{padding:24px}

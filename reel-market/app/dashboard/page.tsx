@@ -34,7 +34,24 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   ])
   const net = Number(tot.gross) - Number(tot.fees)
   const cost = (id: string) => Number(costs.find(c => c.video_id === id)?.cost ?? 0)
-  return (<div>
+  return (<div className="monime-dashboard">
+    <div className="monime-dashboard-head">
+      <div>
+        <span className="monime-dashboard-eyebrow">OVERVIEW</span>
+        <h1>Good day</h1>
+      </div>
+      <Link href="/upload" className="monime-action-link">Add balance</Link>
+    </div>
+    <div className="monime-balance-card">
+      <div>
+        <small>Available balance</small>
+        <strong>{$(bal?.available)}</strong>
+      </div>
+      <div className="monime-balance-meta">
+        <span><small>Pending</small><b>{$(bal?.pending_withdrawal)}</b></span>
+        <span><small>Withdrawn</small><b>{$(bal?.withdrawn)}</b></span>
+      </div>
+    </div>
     {uploaded && <p style={{ color: '#6bffb0' }}>Video uploaded. It will go live after an admin approves it.</p>}
     <div className="stats">
       <div className="stat">Total videos uploaded<b>{tot.videos}</b></div>
