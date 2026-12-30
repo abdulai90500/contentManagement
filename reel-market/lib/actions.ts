@@ -187,6 +187,35 @@ export async function buyVideo(f: FormData) {
   redirect(`/video/${videoId}`)
 }
 
+export async function saveVideoToLibrary(f: FormData) {
+  const me = await requireRole('viewer')
+  const videoId = s(f, 'video_id')
+  const [purchase] = await q(
+    'select id from purchases where video_id=$1 and buyer_id=$2',
+    [videoId, me.id]
+  )
+  if (!purchase) throw new Error('Pay for this video before adding it to your library')
+  await q(
+    'update purchases set saved_to_library=true where video_id=$1 and buyer_id=$2',
+    [videoId, me.id]
+  )
+  revalidatePath('/library')
+  revalidatePath(`/video/${videoId}`)
+  redirect('/library')
+}
+
+export async function removeVideoFromLibrary(f: FormData) {
+  const me = await requireRole('viewer')
+  const videoId = s(f, 'video_id')
+  await q(
+    'update purchases set saved_to_library=false where video_id=$1 and buyer_id=$2',
+    [videoId, me.id]
+  )
+  revalidatePath('/library')
+  revalidatePath(`/video/${videoId}`)
+  redirect('/library')
+}
+
 export async function setVideoStatus(f: FormData) {
   const me = await requireRole('admin')
   const status = s(f, 'status'), id = s(f, 'id')

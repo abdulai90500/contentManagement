@@ -57,6 +57,8 @@ create table if not exists purchases (
   unique (video_id, buyer_id)
 );
 -- ---
+alter table purchases add column if not exists saved_to_library boolean not null default true;
+-- ---
 create table if not exists commissions (
   id uuid primary key default gen_random_uuid(),
   transaction_id uuid unique not null references transactions,

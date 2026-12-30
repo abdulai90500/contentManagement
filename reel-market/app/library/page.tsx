@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { q } from '@/lib/db'
 import { requireRole } from '@/lib/auth'
 import { money } from '@/lib/money'
+import { removeVideoFromLibrary } from '@/lib/actions'
 
 export default async function Library() {
   const me = await requireRole('viewer')
@@ -11,25 +12,32 @@ export default async function Library() {
      from purchases p
      join videos v on v.id=p.video_id
      left join watch_progress wp on wp.video_id=v.id and wp.user_id=$1
-     where p.buyer_id=$1
+     where p.buyer_id=$1 and p.saved_to_library=true
      order by p.created_at desc`,
     [me.id]
   )
   const txs = await q('select * from transactions where buyer_id=$1 order by created_at desc', [me.id])
   return (<div>
     <h2>📚 My Library ({videos.length})</h2>
-    <small style={{ display: 'block', marginBottom: 14 }}>Your unlocked videos stay linked to your account across all devices (streaming only).</small>
+    <small style={{ display: 'block', marginBottom: 14 }}>Your saved videos stay linked to your account across all devices. Streaming only — no offline access.</small>
     <div className="grid">
       {videos.map(v => {
         const pct = v.total_sec > 0 ? Math.min(100, Math.round((v.watched_sec / v.total_sec) * 100)) : 0
         return (
-          <Link key={v.id} href={`/video/${v.id}`} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div key={v.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <Link href={`/video/${v.id}`}>
             {v.thumbnail_file ? <img className="th" src={`/api/file/${v.id}/thumb`} alt="" /> : <div className="th" />}
             <b>{v.title}</b>
+          </Link>
             <small>Unlocked {new Date(v.purchased_at).toLocaleDateString()}</small>
             <div className="prog-track"><div className="prog-fill" style={{ width: `${pct}%` }} /></div>
-            <small>{pct > 0 ? `${pct}% watched · Resume` : 'Watch now'}</small>
-          </Link>
+            <small>{pct > 0 ? `${pct}% watched · Resume` : 'Watch online'}</small>
+            <Link href={`/video/${v.id}`}><button type="button" className="s">▶ Watch Online</button></Link>
+            <form action={removeVideoFromLibrary}>
+              <input type="hidden" name="video_id" value={v.id} />
+              <button type="submit" className="s">Remove from Library</button>
+            </form>
+          </div>
         )
       })}
     </div>

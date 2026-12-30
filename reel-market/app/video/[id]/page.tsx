@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { q } from '@/lib/db'
 import { currentUser } from '@/lib/auth'
-import { buyVideo, toggleLike, addComment, deleteComment } from '@/lib/actions'
+import { buyVideo, saveVideoToLibrary, toggleLike, addComment, deleteComment } from '@/lib/actions'
 import { createPlaybackToken } from '@/lib/playback'
 import { notFound } from 'next/navigation'
 import Player from './Player'
@@ -91,6 +91,13 @@ export default async function VideoPage({ params, searchParams }: { params: Prom
       )}
 
       <p>{v.description}</p>
+      {owned && me?.role === 'viewer' && (
+        <form action={saveVideoToLibrary} style={{ margin: '8px 0 12px' }}>
+          <input type="hidden" name="video_id" value={id} />
+          <button type="submit" className="s">📚 Save to My Library</button>
+          <small style={{ display: 'block', marginTop: 6 }}>Streaming only. This is not available for offline playback.</small>
+        </form>
+      )}
       {error && <p className="err">{error}</p>}
 
       {!owned && (me?.role === 'viewer' ? (
