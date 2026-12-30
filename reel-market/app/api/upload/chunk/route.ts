@@ -11,6 +11,9 @@ export async function POST(req: NextRequest) {
   if (!me || (me.role !== 'creator' && me.role !== 'admin')) {
     return NextResponse.json({ error: 'Only creators can upload' }, { status: 403 })
   }
+  if (me.role === 'creator' && me.identity_status !== 'verified') {
+    return NextResponse.json({ error: 'Identity verification and admin approval are required before uploading' }, { status: 403 })
+  }
 
   const ct = req.headers.get('content-type') || ''
   if (ct.includes('application/json')) {

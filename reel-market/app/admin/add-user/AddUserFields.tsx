@@ -5,6 +5,7 @@ import PasswordInput from '@/app/components/PasswordInput'
 export default function AddUserFields() {
   const [type, setType] = useState('viewer')
   const isAdmin = type === 'admin'
+  const requiresVerification = !isAdmin && type !== 'viewer'
   return (<div>
     <label>User type</label>
     <select name="type" value={type} onChange={e => setType(e.target.value)}>
@@ -19,7 +20,19 @@ export default function AddUserFields() {
     <input name="username" placeholder="Username" minLength={3} maxLength={30} required />
     <input name="email" type="email" placeholder="Email" required />
     <PasswordInput name="password" placeholder="Temporary password (8+ chars)" minLength={8} />
-    {!isAdmin && <input name="nin" placeholder="National Identification Number (NIN)" minLength={8} maxLength={24} required />}
+    {requiresVerification && (
+      <>
+        <input name="nin" placeholder="National Identification Number (NIN)" minLength={8} maxLength={24} required />
+        <select name="identity_document_type" required>
+          <option value="">Choose identity document</option>
+          <option value="passport">Passport</option>
+          <option value="national_id">National ID</option>
+          <option value="drivers_license">Driver's licence</option>
+        </select>
+        <label>Upload identity document</label>
+        <input name="identity_document" type="file" accept="image/*" required />
+      </>
+    )}
     <label>Upload photo (optional)</label>
     <input name="photo" type="file" accept="image/*" />
   </div>)

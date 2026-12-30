@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { q, commissionRate, pct } from '@/lib/db'
 import { requireRole } from '@/lib/auth'
-import { setVideoStatus, setUserStatus, refund, processWithdrawal, adminResetLink, addCategory, deleteCategory, deleteComment, setCommissionRate } from '@/lib/actions'
+import { setVideoStatus, setUserStatus, setIdentityStatus, refund, processWithdrawal, adminResetLink, addCategory, deleteCategory, deleteComment, setCommissionRate } from '@/lib/actions'
 import { money as $ } from '@/lib/money'
 import { BarChart, HorizontalBars } from '@/app/components/Charts'
 
@@ -31,7 +31,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const rawRate = await commissionRate()
   const rate = pct(rawRate)
   const [users, videos, txs, coms, wds, logs, cats, comments] = await Promise.all([
-    q('select id,full_name,username,email,role,status,creator_type,nin,channel_url,photo_file from users order by created_at desc'),
+    q('select id,full_name,username,email,role,status,creator_type,nin,channel_url,photo_file,identity_status,identity_document_type,identity_document_file from users order by created_at desc'),
     q('select id,title,status,price,creator_id from videos order by created_at desc'),
     q('select t.*, coalesce(c.amount,0) as fee from transactions t left join commissions c on c.transaction_id=t.id order by t.created_at desc limit 100'),
     q('select amount from commissions'),
@@ -99,10 +99,27 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     </tbody></table></div>
 
     <h3>Users <Link href="/admin/add-user" style={{ fontSize: 14 }}>+ Add user</Link></h3>
-    <div className="card"><table><tbody><tr><th>User</th><th>Email</th><th>Role / type</th><th>NIN</th><th>Status</th><th></th></tr>
+    <div className="card"><table><tbody><tr><th>User</th><th>Email</th><th>Role / type</th><th>NIN</th><th>Identity verification</th><th>Status</th><th></th></tr>
       {users.map(u => <tr key={u.id}><td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{u.photo_file && <img src={`/api/avatar/${u.id}`} alt="" className="avatar" />}<div>{u.full_name}{u.username && <div><small>@{u.username}</small></div>}</div></div></td><td>{u.email}</td>
         <td>{u.role}{u.creator_type ? ' / ' + u.creator_type : ''}{u.channel_url && <span> · <a href={u.channel_url} target="_blank" rel="noreferrer">channel</a></span>}</td>
-        <td>{u.nin ?? '-'}</td><td>{u.status}</td><td>
+        <td>{u.nin ?? '-'}</td>
+        <td>{u.role === 'creator' ? (
+          <div>
+            <div><b>{u.identity_status || 'pending'}</b>{u.identity_document_type ? ` · ${u.identity_document_type.replace('_', ' ')}` : ''}</div>
+            {u.identity_document_file && <a href={`/api/identity/${u.id}`} target="_blank" rel="noreferrer">View document</a>}
+            {u.identity_status !== 'verified' && <form action={setIdentityStatus} className="inline" style={{ marginLeft: 6 }}>
+              <input type="hidden" name="id" value={u.id} />
+              <input type="hidden" name="status" value="verified" />
+              <button className="s">Approve identity</button>
+            </form>}
+            {u.identity_status === 'verified' && <form action={setIdentityStatus} className="inline" style={{ marginLeft: 6 }}>
+              <input type="hidden" name="id" value={u.id} />
+              <input type="hidden" name="status" value="rejected" />
+              <button className="s">Reject identity</button>
+            </form>}
+          </div>
+        ) : u.role === 'viewer' ? 'Not required' : 'N/A'}</td>
+        <td>{u.status}</td><td>
         <form action={adminResetLink} className="inline"><input type="hidden" name="id" value={u.id} /><button className="s">Reset password</button></form>{' '}
         {u.role !== 'admin' && <form action={setUserStatus} className="inline"><input type="hidden" name="id" value={u.id} /><input type="hidden" name="status" value={u.status === 'active' ? 'suspended' : 'active'} /><button className="s">{u.status === 'active' ? 'Suspend' : 'Activate'}</button></form>}</td></tr>)}
     </tbody></table></div>

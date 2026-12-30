@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto'
 import { q } from './db'
 
 // Online Neon Postgres storage adapter (works on Vercel and locally with chunked streaming).
-export type Bucket = 'videos' | 'previews' | 'thumbnails' | 'avatars'
+export type Bucket = 'videos' | 'previews' | 'thumbnails' | 'avatars' | 'identity_documents'
 
 const TYPES: Record<string, string> = {
   '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.mkv': 'video/x-matroska', '.3gp': 'video/3gpp',
@@ -14,7 +14,7 @@ const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'])
 
 export function isAllowedFile(bucket: Bucket, fileName: string, mimeType: string) {
   const ext = path.extname(fileName || '').toLowerCase()
-  if (bucket === 'thumbnails' || bucket === 'avatars') {
+  if (bucket === 'thumbnails' || bucket === 'avatars' || bucket === 'identity_documents') {
     return mimeType.startsWith('image/') || IMAGE_EXTS.has(ext)
   }
   return mimeType.startsWith('video/') || VIDEO_EXTS.has(ext)

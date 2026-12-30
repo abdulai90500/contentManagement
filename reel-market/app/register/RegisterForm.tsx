@@ -17,6 +17,7 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
   const mismatch = pw2.length > 0 && pw !== pw2
+  const requiresVerification = type !== '' && type !== 'viewer'
 
   if (!type) {
     return (
@@ -127,8 +128,20 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
         <PasswordInput name="password" placeholder="Password (8+ chars)" minLength={8} value={pw} onChange={setPw} />
         <PasswordInput name="confirm_password" placeholder="Confirm password" minLength={8} value={pw2} onChange={setPw2} />
         {mismatch && <p className="err" style={{ marginTop: 0 }}>Passwords do not match.</p>}
-        <input name="nin" placeholder="National Identification Number (NIN)" minLength={8} maxLength={24} required />
-        <small>Required for verification. Only platform admins can see your NIN.</small>
+        {requiresVerification && (
+          <>
+            <input name="nin" placeholder="National Identification Number (NIN)" minLength={8} maxLength={24} required />
+            <select name="identity_document_type" required>
+              <option value="">Choose identity document</option>
+              <option value="passport">Passport</option>
+              <option value="national_id">National ID</option>
+              <option value="drivers_license">Driver's licence</option>
+            </select>
+            <label style={{ display: 'block', marginTop: 10, fontSize: 13 }}>Upload identity document</label>
+            <input name="identity_document" type="file" accept="image/*" required />
+            <small>Creator verification is reviewed and approved by an admin before video uploads are allowed.</small>
+          </>
+        )}
         <label style={{ display: 'block', marginTop: 10, fontSize: 13 }}>Upload photo</label>
         <input name="photo" type="file" accept="image/*" />
 
