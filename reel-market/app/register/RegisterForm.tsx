@@ -139,6 +139,8 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
             </select>
             <label style={{ display: 'block', marginTop: 10, fontSize: 13 }}>Upload identity document</label>
             <input name="identity_document" type="file" accept="image/*" required />
+            <label style={{ display: 'block', marginTop: 10, fontSize: 13 }}>Take or upload a selfie</label>
+            <input name="identity_selfie" type="file" accept="image/*" capture="user" required />
             <small>Creator verification is reviewed and approved by an admin before video uploads are allowed.</small>
           </>
         )}

@@ -29,16 +29,19 @@ async function createUser(f: FormData, allowAdmin: boolean): Promise<string> {
   const photo_file = await saveFile('avatars', f.get('photo'))
   let identity_document_type: string | null = null
   let identity_document_file: string | null = null
+  let identity_selfie_file: string | null = null
   if (isCreator) {
     identity_document_type = s(f, 'identity_document_type')
     if (!['passport', 'national_id', 'drivers_license'].includes(identity_document_type)) throw new Error('Choose a valid identity document')
     identity_document_file = await saveFile('identity_documents', f.get('identity_document'))
     if (!identity_document_file) throw new Error('Identity document image is required')
+    identity_selfie_file = await saveFile('identity_selfies', f.get('identity_selfie'))
+    if (!identity_selfie_file) throw new Error('A selfie or clear face photo is required')
   }
   const identity_status = isCreator ? 'pending' : isAdmin ? 'verified' : 'unverified'
-  const [u] = await q(`insert into users(email,username,password_hash,full_name,role,creator_type,nin,photo_file,identity_status,identity_document_type,identity_document_file)
-    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) on conflict do nothing returning id`,
-    [email, username, hashPassword(password), name, role, isCreator ? type : null, nin || null, photo_file, identity_status, identity_document_type, identity_document_file])
+  const [u] = await q(`insert into users(email,username,password_hash,full_name,role,creator_type,nin,photo_file,identity_status,identity_document_type,identity_document_file,identity_selfie_file)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) on conflict do nothing returning id`,
+    [email, username, hashPassword(password), name, role, isCreator ? type : null, nin || null, photo_file, identity_status, identity_document_type, identity_document_file, identity_selfie_file])
   if (!u) throw new Error('Email, username or NIN already registered')
   if (role === 'creator') await q('insert into creator_balances(creator_id) values ($1) on conflict do nothing', [u.id])
   return u.id
@@ -133,10 +136,12 @@ export async function submitIdentityVerification(f: FormData) {
   if (!['passport', 'national_id', 'drivers_license'].includes(documentType)) throw new Error('Choose a valid identity document')
   const documentFile = await saveFile('identity_documents', f.get('identity_document'))
   if (!documentFile) throw new Error('Identity document image is required')
+  const selfieFile = await saveFile('identity_selfies', f.get('identity_selfie'))
+  if (!selfieFile) throw new Error('A selfie or clear face photo is required')
   await q(
-    `update users set nin=$1, identity_document_type=$2, identity_document_file=$3, identity_status='pending'
-     where id=$4 and role='creator'`,
-    [nin, documentType, documentFile, me.id]
+    `update users set nin=$1, identity_document_type=$2, identity_document_file=$3, identity_selfie_file=$4, identity_status='pending'
+     where id=$5 and role='creator'`,
+    [nin, documentType, documentFile, selfieFile, me.id]
   )
   await q('insert into audit_logs(admin_id,action,target) values ($1,$2,$3)', [me.id, 'identity_submitted', me.id])
   revalidatePath('/verify')

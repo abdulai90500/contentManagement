@@ -31,7 +31,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const rawRate = await commissionRate()
   const rate = pct(rawRate)
   const [users, videos, txs, coms, wds, logs, cats, comments] = await Promise.all([
-    q('select id,full_name,username,email,role,status,creator_type,nin,channel_url,photo_file,identity_status,identity_document_type,identity_document_file from users order by created_at desc'),
+    q('select id,full_name,username,email,role,status,creator_type,nin,channel_url,photo_file,identity_status,identity_document_type,identity_document_file,identity_selfie_file from users order by created_at desc'),
     q('select id,title,status,price,creator_id from videos order by created_at desc'),
     q('select t.*, coalesce(c.amount,0) as fee from transactions t left join commissions c on c.transaction_id=t.id order by t.created_at desc limit 100'),
     q('select amount from commissions'),
@@ -87,7 +87,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <td>{u.full_name}<small><br />@{u.username}</small></td>
           <td>{u.identity_document_type?.replaceAll('_', ' ') || '-'}</td>
           <td>{u.nin || '-'}</td>
-          <td>{u.identity_document_file ? <a href={`/api/identity/${u.id}`} target="_blank" rel="noreferrer">View ID card / passport / licence</a> : 'Not submitted'}</td>
+          <td>
+            {u.identity_document_file && <a href={`/api/identity/${u.id}`} target="_blank" rel="noreferrer">View ID / passport / licence</a>}
+            {u.identity_document_file && u.identity_selfie_file && ' · '}
+            {u.identity_selfie_file && <a href={`/api/identity-selfie/${u.id}`} target="_blank" rel="noreferrer">View selfie</a>}
+            {!u.identity_document_file && !u.identity_selfie_file && 'Not submitted'}
+          </td>
           <td>
             {u.identity_document_file && <form action={setIdentityStatus} className="inline">
               <input type="hidden" name="id" value={u.id} />
@@ -136,6 +141,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <div>
             <div><b>{u.identity_status || 'pending'}</b>{u.identity_document_type ? ` · ${u.identity_document_type.replace('_', ' ')}` : ''}</div>
             {u.identity_document_file && <a href={`/api/identity/${u.id}`} target="_blank" rel="noreferrer">View document</a>}
+            {u.identity_selfie_file && <>{' · '}<a href={`/api/identity-selfie/${u.id}`} target="_blank" rel="noreferrer">View selfie</a></>}
             {u.identity_status !== 'verified' && <form action={setIdentityStatus} className="inline" style={{ marginLeft: 6 }}>
               <input type="hidden" name="id" value={u.id} />
               <input type="hidden" name="status" value="verified" />

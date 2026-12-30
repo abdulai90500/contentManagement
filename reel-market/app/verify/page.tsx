@@ -35,6 +35,8 @@ export default async function VerifyIdentity({
         </select>
         <label style={{ display: 'block', marginTop: 10 }}>Identity document photo</label>
         <input name="identity_document" type="file" accept="image/*" required />
+        <label style={{ display: 'block', marginTop: 10 }}>Take or upload a selfie</label>
+        <input name="identity_selfie" type="file" accept="image/*" capture="user" required />
         <button style={{ width: '100%', marginTop: 10 }}>
           {me.identity_status === 'rejected' ? 'Resubmit document for verification' : 'Submit for verification'}
         </button>

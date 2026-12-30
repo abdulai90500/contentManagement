@@ -256,5 +256,7 @@ alter table users add column if not exists identity_document_type text;
 -- ---
 alter table users add column if not exists identity_document_file text;
 -- ---
+alter table users add column if not exists identity_selfie_file text;
+-- ---
 update users set identity_status='pending'
 where role='creator' and (identity_status is null or identity_status='unverified');

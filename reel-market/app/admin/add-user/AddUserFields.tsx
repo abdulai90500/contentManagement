@@ -31,6 +31,8 @@ export default function AddUserFields() {
         </select>
         <label>Upload identity document</label>
         <input name="identity_document" type="file" accept="image/*" required />
+        <label>Take or upload a selfie</label>
+        <input name="identity_selfie" type="file" accept="image/*" capture="user" required />
       </>
     )}
     <label>Upload photo (optional)</label>
