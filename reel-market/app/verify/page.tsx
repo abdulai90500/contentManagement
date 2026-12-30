@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { requireRole } from '@/lib/auth'
+import { currentUser } from '@/lib/auth'
 import { submitIdentityVerification } from '@/lib/actions'
 
 export default async function VerifyIdentity({
@@ -7,7 +7,9 @@ export default async function VerifyIdentity({
 }: {
   searchParams: Promise<{ submitted?: string; error?: string }>
 }) {
-  const me = await requireRole('creator')
+  const me = await currentUser()
+  if (!me) redirect('/login')
+  if (me.role !== 'creator') redirect(me.role === 'admin' ? '/admin' : '/')
   if (me.identity_status === 'verified') redirect('/dashboard')
   const { submitted, error } = await searchParams
 
