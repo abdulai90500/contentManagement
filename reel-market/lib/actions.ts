@@ -117,9 +117,10 @@ export async function adminResetLink(f: FormData) {
   redirect('/admin?reset_link=' + encodeURIComponent(link))
 }
 export async function signIn(f: FormData) {
-  const id = s(f, 'email').toLowerCase().replace(/^@/, '')
-  const [u] = await q('select id,email,password_hash,status,role from users where email=$1 or lower(username)=$1', [id])
-  if (!u || !verifyPassword(s(f, 'password'), u.password_hash)) fail('/login', 'Wrong email/username or password')
+  const email = s(f, 'email').toLowerCase()
+  if (!/^\S+@\S+\.\S+$/.test(email)) fail('/login', 'Enter a valid email address')
+  const [u] = await q('select id,email,password_hash,status,role from users where lower(email)=$1', [email])
+  if (!u || !verifyPassword(s(f, 'password'), u.password_hash)) fail('/login', 'Wrong email or password')
   if (u.status !== 'active') fail('/login', 'Account suspended')
   try { await createSession(u.id) } catch (e) { fail('/login', e) }
   if (u.role === 'admin') await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [u.id, 'admin_login', u.id, u.email])

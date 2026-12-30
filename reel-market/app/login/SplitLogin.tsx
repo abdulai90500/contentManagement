@@ -27,8 +27,8 @@ export default function SplitLogin({ error, msg }: { error?: string; msg?: strin
           <p className="monime-form-subtitle">Log in to your Reel Market account</p>
           {error && <p className="err">{error}</p>}
           {msg && <p style={{ color: '#6bffb0' }}>{msg}</p>}
-          <label>Email or username</label>
-          <input name="email" placeholder="name@example.com" required />
+          <label>Email address</label>
+          <input name="email" type="email" placeholder="name@example.com" autoComplete="email" required />
           <div className="monime-label-row">
             <label>Password</label>
             <a href="/forgot-password">Forgot password?</a>
