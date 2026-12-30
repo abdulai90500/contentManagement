@@ -285,8 +285,7 @@ form.inline{display:inline}
 
 /* TikTok-style vertical feed & category pills */
 .feed-wrap{max-width:480px;margin:0 auto}
-.feed-pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:8px;scrollbar-width:none}
-.feed-pills::-webkit-scrollbar{display:none}
+.feed-pills{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:8px}
 .pill{flex-shrink:0;padding:8px 15px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);color:#f2f4f8;font-size:13px;backdrop-filter:blur(16px)}
 .pill.active{background:linear-gradient(135deg,#ff375f,#ff6b6b);border-color:transparent;color:#fff;font-weight:600}
 .tiktok-feed{display:flex;flex-direction:column;gap:18px;scroll-snap-type:y proximity}
@@ -327,6 +326,18 @@ form.inline{display:inline}
 }
 
 .sub-pill{padding:6px 12px;font-size:12px;opacity:.88}
+
+.classic-feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.classic-card{margin:0;padding:12px}
+.classic-stage{position:relative}
+.classic-stage video{height:220px;width:100%;object-fit:contain;background:#000;border-radius:16px}
+.classic-meta{display:flex;flex-direction:column;gap:6px;padding:10px 2px 2px;color:#17212b}
+.classic-meta small{color:#778188}
+.classic-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;font-size:13px}
+.classic-actions a{color:#168a66;font-weight:700}
+
+@media (max-width:980px){.classic-feed{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.classic-feed{grid-template-columns:1fr}.classic-stage video{height:260px}.feed-pills{gap:6px}.pill{flex:1 1 auto;text-align:center}}
 
 /* Netflix-style hero & poster shelves (Movies / Documentaries) */
 .nf-hero{position:relative;min-height:280px;display:flex;align-items:flex-end;overflow:hidden;padding:24px;margin-bottom:20px}

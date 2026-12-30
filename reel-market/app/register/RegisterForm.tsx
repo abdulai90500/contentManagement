@@ -130,7 +130,7 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
         {mismatch && <p className="err" style={{ marginTop: 0 }}>Passwords do not match.</p>}
         {requiresVerification && (
           <>
-            <input name="nin" placeholder="National Identification Number (NIN)" minLength={8} maxLength={24} required />
+            <input name="nin" placeholder="Identity number (letters and/or numbers)" minLength={6} maxLength={200} pattern="[A-Za-z0-9]{6,200}" required />
             <select name="identity_document_type" required>
               <option value="">Choose identity document</option>
               <option value="passport">Passport</option>

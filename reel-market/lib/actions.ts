@@ -12,6 +12,7 @@ const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
 const fail = (path: string, e: unknown): never => redirect(`${path}${path.includes('?') ? '&' : '?'}error=` + encodeURIComponent(e instanceof Error ? e.message : String(e)))
 
 const CREATOR_TYPES = ['content_creator', 'music_video', 'movies', 'documentaries'] as const
+const validIdentityNumber = (value: string) => /^[A-Z0-9]{6,200}$/.test(value)
 
 // Shared by public sign-up and admin "Add user". Returns user id, or throws a readable Error.
 async function createUser(f: FormData, allowAdmin: boolean): Promise<string> {
@@ -24,7 +25,7 @@ async function createUser(f: FormData, allowAdmin: boolean): Promise<string> {
   if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 8 || !name) throw new Error('Valid name, email and 8+ char password required')
   if (!/^[a-z0-9_]{3,30}$/.test(username)) throw new Error('Username must be 3-30 letters, numbers or underscores')
   const nin = s(f, 'nin').toUpperCase().replace(/[\s-]/g, '')
-  if (isCreator && !/^[A-Z0-9]{8,20}$/.test(nin)) throw new Error('A valid NIN (8-20 letters/numbers) is required')
+  if (isCreator && !validIdentityNumber(nin)) throw new Error('A valid identity number (6-200 letters/numbers) is required')
   const photo_file = await saveFile('avatars', f.get('photo'))
   let identity_document_type: string | null = null
   let identity_document_file: string | null = null
@@ -128,7 +129,7 @@ export async function submitIdentityVerification(f: FormData) {
   const me = await requireRole('creator')
   const nin = s(f, 'nin').toUpperCase().replace(/[\s-]/g, '')
   const documentType = s(f, 'identity_document_type')
-  if (!/^[A-Z0-9]{8,20}$/.test(nin)) throw new Error('A valid NIN (8-20 letters/numbers) is required')
+  if (!validIdentityNumber(nin)) throw new Error('A valid identity number (6-200 letters/numbers) is required')
   if (!['passport', 'national_id', 'drivers_license'].includes(documentType)) throw new Error('Choose a valid identity document')
   const documentFile = await saveFile('identity_documents', f.get('identity_document'))
   if (!documentFile) throw new Error('Identity document image is required')

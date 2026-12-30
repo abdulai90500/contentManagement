@@ -209,11 +209,11 @@ export default async function Home({
     )
   }
 
-  // 3. TIKTOK-STYLE VERTICAL FEED for Content Creator (3s preview) & All
+  // 3. Classic grid feed for Content Creator and All
   return (
-    <div className="feed-wrap">
+    <div>
       {modeNav}
-      <div className="tiktok-feed">
+      <div className="classic-feed">
         {videos.map(v => {
           const unlocked = Boolean(v.unlocked) || me.role === 'admin'
           const previewLimit = v.content_type === 'content_creator' ? 3 : 10
@@ -227,8 +227,8 @@ export default async function Home({
               : null
 
           return (
-            <article key={v.id} className="card tiktok-card">
-              <div className="tiktok-stage">
+            <article key={v.id} className="card classic-card">
+              <div className="classic-stage">
                 {src ? (
                   <Player
                     src={src}
@@ -241,43 +241,25 @@ export default async function Home({
                   <div className="th">🎬</div>
                 )}
 
-                <div className="tiktok-rail">
-                  <Link href={`/creator/${v.creator_id}`} className="rail-btn" title={v.creator_name}>
-                    {v.creator_photo ? (
-                      <img src={`/api/avatar/${v.creator_id}`} alt="" className="avatar" />
-                    ) : (
-                      <span className="rail-circle">👤</span>
-                    )}
-                  </Link>
-                  <Link href={`/video/${v.id}`} className="rail-btn">
-                    <span className="rail-circle">❤️</span>
-                    <small>{v.likes}</small>
-                  </Link>
-                  <Link href={`/video/${v.id}`} className="rail-btn">
-                    <span className="rail-circle">💬</span>
-                    <small>{unlocked ? v.comments : '🔒'}</small>
-                  </Link>
-                  <Link href={`/video/${v.id}`} className="rail-btn">
-                    <span className="rail-circle" style={{ background: unlocked ? 'rgba(48,209,88,.35)' : 'rgba(255,55,95,.85)' }}>
-                      {unlocked ? '✓' : '🔓'}
-                    </span>
-                    <small>{unlocked ? 'Watch' : 'Unlock'}</small>
-                  </Link>
-                </div>
               </div>
 
-              <div className="tiktok-meta">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <Link href={`/creator/${v.creator_id}`} style={{ fontWeight: 700, color: '#fff' }}>
+              <div className="classic-meta">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <Link href={`/creator/${v.creator_id}`} style={{ fontWeight: 700, color: '#17212b' }}>
                     {v.creator_username ? `@${v.creator_username}` : v.creator_name}
                   </Link>
                   <Link href={`/video/${v.id}`} className="price-pill">
-                    {unlocked ? '✓ Watch & Download' : `${money(v.price)} · ${previewLimit}s preview`}
+                    {unlocked ? 'Watch & Download' : `${money(v.price)} · ${previewLimit}s preview`}
                   </Link>
                 </div>
-                <Link href={`/video/${v.id}`} style={{ color: '#f2f4f8', fontWeight: 600 }}>{v.title}</Link>
+                <Link href={`/video/${v.id}`} style={{ color: '#17212b', fontWeight: 700 }}>{v.title}</Link>
                 {v.description && <small>{v.description}</small>}
-                <small>{v.category_name ? `#${v.category_name} · ` : ''}👁 {v.views} views</small>
+                <div className="classic-actions">
+                  <Link href={`/video/${v.id}`}>❤️ {v.likes}</Link>
+                  <Link href={`/video/${v.id}`}>💬 {unlocked ? v.comments : 'Locked'}</Link>
+                  <Link href={`/video/${v.id}`}>{unlocked ? '✓ Watch' : '🔓 Unlock'}</Link>
+                </div>
+                <small>{v.category_name ? `#${v.category_name} · ` : ''}{v.views} views</small>
               </div>
             </article>
           )
