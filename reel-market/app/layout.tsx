@@ -24,9 +24,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <nav>
             <Link href="/">🏠 Home</Link>
             <Link href="/search">🔍 Search</Link>
-            {me.role === 'creator' && <Link href="/dashboard">📊 Dashboard</Link>}
-            {me.role === 'creator' && <Link href="/my-videos">🎬 My videos</Link>}
-            {me.role === 'creator' && <Link href="/upload">⬆️ Upload</Link>}
+            {me.role === 'creator' && me.identity_status === 'verified' && <Link href="/dashboard">📊 Dashboard</Link>}
+            {me.role === 'creator' && me.identity_status === 'verified' && <Link href="/my-videos">🎬 My videos</Link>}
+            {me.role === 'creator' && me.identity_status === 'verified' && <Link href="/upload">⬆️ Upload</Link>}
             {me.role === 'viewer' && <Link href="/library">📚 My library</Link>}
             {me.role === 'admin' && <Link href="/admin">🛡️ Admin</Link>}
             {me.role === 'admin' && <Link href="/admin/add-user">➕ Add user</Link>}
@@ -63,7 +63,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <Link href="/search" className="dock-btn" aria-label="Search">
             <span>🔍</span><small>Search</small>
           </Link>
-          {me.role === 'creator' && (
+          {me.role === 'creator' && me.identity_status === 'verified' && (
             <Link href="/upload" className="dock-btn dock-accent" aria-label="Upload">
               <span>➕</span><small>Upload</small>
             </Link>
