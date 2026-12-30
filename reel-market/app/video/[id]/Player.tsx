@@ -82,7 +82,7 @@ export default function Player({
           <div>
             <b>🔒 {previewLimitSeconds}-Second Preview Ended</b>
             <p style={{ margin: '6px 0 12px', fontSize: 14, color: '#ccc' }}>
-              Pay{priceLabel ? ` ${priceLabel}` : ''} to unlock full viewing &amp; download.
+              Pay{priceLabel ? ` ${priceLabel}` : ''} to unlock full online viewing.
             </p>
             <button
               type="button"

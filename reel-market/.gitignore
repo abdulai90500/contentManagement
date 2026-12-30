@@ -5,3 +5,5 @@ install.log
 tsconfig.tsbuildinfo
 .storage
 .env*.local
+.vercel
+.env*

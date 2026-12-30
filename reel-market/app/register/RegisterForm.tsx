@@ -4,7 +4,7 @@ import { signUp } from '@/lib/actions'
 import PasswordInput from '@/app/components/PasswordInput'
 
 const META: Record<string, { title: string; sub: string; icon: string; color: string }> = {
-  viewer: { title: 'User Register', sub: 'Watch, pay & download videos', icon: '👤', color: '#0a84ff' },
+  viewer: { title: 'User Register', sub: 'Watch and pay for online videos', icon: '👤', color: '#0a84ff' },
   content_creator: { title: 'Content Creator', sub: 'Short videos · TikTok style', icon: '📱', color: '#ff9f0a' },
   music_video: { title: 'Music Video Creator', sub: 'Music videos · YouTube style', icon: '🎵', color: '#ff375f' },
   movies: { title: 'Movies Creator', sub: 'Movies & series · Netflix style', icon: '🎬', color: '#30d158' },
@@ -45,7 +45,7 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
             <span className="glass-icon" style={{ background: '#0a84ff' }}>👤</span>
             <span className="glass-text">
               <b>User</b>
-              <small>Watch, pay &amp; download videos</small>
+              <small>Watch and pay for online videos</small>
             </span>
           </button>
 

@@ -38,7 +38,7 @@ export async function saveFile(bucket: Bucket, file: FormDataEntryValue | null):
   return name
 }
 
-function serveBuffer(req: Request, buf: Buffer, contentType: string, downloadName?: string) {
+function serveBuffer(req: Request, buf: Buffer, contentType: string) {
   let start = 0, end = buf.length - 1, status = 200
   const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') ?? '')
   if (m && (m[1] || m[2])) {
@@ -51,17 +51,17 @@ function serveBuffer(req: Request, buf: Buffer, contentType: string, downloadNam
     'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
     'Content-Length': String(slice.length),
-    'Cache-Control': 'private, no-store',
+    'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+    'X-Content-Type-Options': 'nosniff',
   }
   if (status === 206) headers['Content-Range'] = `bytes ${start}-${end}/${buf.length}`
-  if (downloadName) headers['Content-Disposition'] = `attachment; filename="${downloadName.replace(/"/g, '')}"`
   return new Response(new Uint8Array(slice), { status, headers })
 }
 
 const MAX_RANGE_BYTES = 2 * 1024 * 1024
 
 // Streams a file from Neon Postgres with HTTP Range support and chunked streaming.
-export async function serveStored(req: Request, bucket: Bucket, name: string, downloadName?: string) {
+export async function serveStored(req: Request, bucket: Bucket, name: string) {
   const safe = path.basename(name)
   const [row] = await q(
     'select content_type, data_base64, total_bytes, chunk_count from stored_files where name=$1 and bucket=$2',
@@ -71,7 +71,7 @@ export async function serveStored(req: Request, bucket: Bucket, name: string, do
 
   const chunkCount = Number(row.chunk_count || 0)
   if (chunkCount === 0) {
-    return serveBuffer(req, Buffer.from(row.data_base64, 'base64'), row.content_type, downloadName)
+    return serveBuffer(req, Buffer.from(row.data_base64, 'base64'), row.content_type)
   }
 
   const total = Number(row.total_bytes || 0)
@@ -109,13 +109,13 @@ export async function serveStored(req: Request, bucket: Bucket, name: string, do
       'Accept-Ranges': 'bytes',
       'Content-Length': String(out.length),
       'Content-Range': `bytes ${start}-${start + out.length - 1}/${total}`,
-      'Cache-Control': 'private, no-store',
+      'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+      'X-Content-Type-Options': 'nosniff',
     }
-    if (downloadName) headers['Content-Disposition'] = `attachment; filename="${downloadName.replace(/"/g, '')}"`
     return new Response(new Uint8Array(out), { status: 206, headers })
   }
 
-  // Full download / un-ranged stream: pull one chunk at a time from Neon into a ReadableStream.
+  // Full un-ranged stream: pull one chunk at a time from Neon into a ReadableStream.
   let idx = 0
   const stream = new ReadableStream({
     async pull(controller) {
@@ -132,8 +132,8 @@ export async function serveStored(req: Request, bucket: Bucket, name: string, do
     'Content-Type': row.content_type,
     'Accept-Ranges': 'bytes',
     'Content-Length': String(total),
-    'Cache-Control': 'private, no-store',
+    'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+    'X-Content-Type-Options': 'nosniff',
   }
-  if (downloadName) headers['Content-Disposition'] = `attachment; filename="${downloadName.replace(/"/g, '')}"`
   return new Response(stream, { status: 200, headers })
 }

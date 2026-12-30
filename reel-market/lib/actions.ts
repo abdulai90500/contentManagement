@@ -158,7 +158,7 @@ export async function createVideo(f: FormData) {
     const rawType = s(f, 'content_type') || me.creator_type || 'content_creator'
     const content_type = (CREATOR_TYPES as readonly string[]).includes(rawType) ? rawType : 'content_creator'
     const [v] = await q(`insert into videos(creator_id,title,description,category_id,content_type,tags,price,duration_seconds,allow_download,status,video_file,preview_file,thumbnail_file)
-      values ($1,$2,$3,$4,$5,$6,$7,$8,true,$9,$10,$11,$12) returning id`, [
+      values ($1,$2,$3,$4,$5,$6,$7,$8,false,$9,$10,$11,$12) returning id`, [
       me.id, s(f, 'title'), s(f, 'description'), Number(s(f, 'category')) || null, content_type,
       s(f, 'tags').split(',').map(t => t.trim().toLowerCase()).filter(Boolean),
       Math.max(0, Number(s(f, 'price')) || 0),

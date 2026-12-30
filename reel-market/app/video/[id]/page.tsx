@@ -51,7 +51,6 @@ export default async function VideoPage({ params, searchParams }: { params: Prom
 
   const previewSeconds = v.content_type === 'content_creator' ? 3 : 10
   const fullToken = owned && me ? createPlaybackToken(id, me.id, 'full') : null
-  const dlToken = owned && me ? createPlaybackToken(id, me.id, 'download') : null
   const previewToken = !owned ? createPlaybackToken(id, me?.id ?? 'guest', 'preview') : null
 
   return (<div>
@@ -70,7 +69,7 @@ export default async function VideoPage({ params, searchParams }: { params: Prom
             </small>
           </div>
         </div>
-        {owned && <span style={{ fontSize: 12, padding: '4px 10px', borderRadius: 99, background: 'rgba(107,255,176,.15)', color: '#6bffb0' }}>✓ Unlocked · Watch &amp; Download</span>}
+        {owned && <span style={{ fontSize: 12, padding: '4px 10px', borderRadius: 99, background: 'rgba(107,255,176,.15)', color: '#6bffb0' }}>✓ Unlocked · Streaming only</span>}
       </div>
 
       {owned && v.video_file && fullToken ? (
@@ -92,19 +91,12 @@ export default async function VideoPage({ params, searchParams }: { params: Prom
       )}
 
       <p>{v.description}</p>
-      {owned && v.video_file && dlToken && (
-        <div style={{ margin: '8px 0 12px' }}>
-          <a href={`/api/file/${id}/download?token=${encodeURIComponent(dlToken)}`}>
-            <button type="button">⬇ Download Video (Paid)</button>
-          </a>
-        </div>
-      )}
       {error && <p className="err">{error}</p>}
 
       {!owned && (me?.role === 'viewer' ? (
         <form action={buyVideo} className="pay-sheet">
-          <b>Pay {money(v.price)} to watch full video &amp; download</b>
-          <small style={{ display: 'block', marginBottom: 8 }}>Pay once to unlock full streaming, downloading, likes, and purchaser-only comments.</small>
+          <b>Pay {money(v.price)} to watch the full video</b>
+          <small style={{ display: 'block', marginBottom: 8 }}>Pay once to unlock full online streaming, likes, and purchaser-only comments.</small>
           <input type="hidden" name="video_id" value={id} />
           <select name="provider" defaultValue="monime">
             <option value="monime">Reel Market Pay (Recommended · SLE)</option>
@@ -115,7 +107,7 @@ export default async function VideoPage({ params, searchParams }: { params: Prom
           <button style={{ width: '100%' }}>Pay {money(v.price)} &amp; Unlock Video</button>
         </form>
       ) : !me ? (
-        <p><Link href="/login">Log in</Link> as a viewer to pay, watch, and download this video.</p>
+        <p><Link href="/login">Log in</Link> as a viewer to pay and watch this video online.</p>
       ) : null)}
 
       {owned ? (
@@ -124,7 +116,7 @@ export default async function VideoPage({ params, searchParams }: { params: Prom
           <button className="s">{liked ? '❤️ Liked' : '🤍 Like'} · {likes}</button>
         </form>
       ) : (
-        <p style={{ marginTop: 10 }}><small>🔒 ❤️ {likes} likes · Pay to unlock full video, download, and like.</small></p>
+        <p style={{ marginTop: 10 }}><small>🔒 ❤️ {likes} likes · Pay to unlock full online video and like.</small></p>
       )}
     </div>
 

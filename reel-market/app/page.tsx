@@ -105,7 +105,7 @@ export default async function Home({
               {hero.description && <p>{hero.description}</p>}
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                 <Link href={`/video/${hero.id}`}>
-                  <button>{hero.unlocked || me.role === 'admin' ? '▶ Watch & Download' : `▶ 10s Preview · Pay ${money(hero.price)}`}</button>
+                  <button>{hero.unlocked || me.role === 'admin' ? '▶ Watch Online' : `▶ 10s Preview · Pay ${money(hero.price)}`}</button>
                 </Link>
                 <small>
                   by {hero.creator_username ? `@${hero.creator_username}` : hero.creator_name}
@@ -192,7 +192,7 @@ export default async function Home({
                     <small>
                       <Link href={`/creator/${v.creator_id}`}>{v.creator_username ? `@${v.creator_username}` : v.creator_name}</Link>
                     </small>
-                    <small>👁 {v.views} views · ❤️ {v.likes} · {unlocked ? '✓ Paid & Downloadable' : money(v.price)}</small>
+                    <small>👁 {v.views} views · ❤️ {v.likes} · {unlocked ? '✓ Paid & Streaming' : money(v.price)}</small>
                   </div>
                 </div>
               </div>
@@ -249,7 +249,7 @@ export default async function Home({
                     {v.creator_username ? `@${v.creator_username}` : v.creator_name}
                   </Link>
                   <Link href={`/video/${v.id}`} className="price-pill">
-                    {unlocked ? 'Watch & Download' : `${money(v.price)} · ${previewLimit}s preview`}
+                    {unlocked ? 'Watch Online' : `${money(v.price)} · ${previewLimit}s preview`}
                   </Link>
                 </div>
                 <Link href={`/video/${v.id}`} style={{ color: '#17212b', fontWeight: 700 }}>{v.title}</Link>
