@@ -1,11 +1,14 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { q } from '@/lib/db'
-import { requireRole } from '@/lib/auth'
+import { currentUser } from '@/lib/auth'
 import { money } from '@/lib/money'
 import { removeVideoFromLibrary } from '@/lib/actions'
 
 export default async function Library() {
-  const me = await requireRole('viewer')
+  const me = await currentUser()
+  if (!me) redirect('/login')
+  if (me.role !== 'viewer') redirect(me.role === 'admin' ? '/admin' : '/verify')
   const videos = await q(
     `select v.id, v.title, v.thumbnail_file, p.created_at as purchased_at,
             coalesce(wp.seconds, 0) as watched_sec, coalesce(nullif(wp.duration, 0), v.duration_seconds, 0) as total_sec
