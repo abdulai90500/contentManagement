@@ -46,6 +46,15 @@ export default async function ProfilePage() {
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {me.role === 'creator' && me.identity_status !== 'verified' && (
+          <Link href="/verify" className="glass-pill">
+            <span className="glass-icon" style={{ background: '#ff9f0a' }}>🪪</span>
+            <span className="glass-text">
+              <b>Verify creator identity</b>
+              <small>{me.identity_status === 'pending' ? 'Pending admin approval' : me.identity_status === 'rejected' ? 'Document rejected - resubmit' : 'Submit passport or licence'}</small>
+            </span>
+          </Link>
+        )}
         {me.role === 'creator' && <Link href="/dashboard" className="glass-pill"><span className="glass-icon" style={{ background: '#0a84ff' }}>📊</span><span className="glass-text"><b>Creator Dashboard</b><small>Earnings, charts &amp; withdrawals</small></span></Link>}
         {me.role === 'creator' && <Link href="/my-videos" className="glass-pill"><span className="glass-icon" style={{ background: '#ff375f' }}>🎬</span><span className="glass-text"><b>My Videos</b><small>Manage your uploads</small></span></Link>}
         {me.role === 'creator' && <Link href="/upload" className="glass-pill"><span className="glass-icon" style={{ background: '#30d158' }}>⬆️</span><span className="glass-text"><b>Upload Video</b><small>Post a new pay-per-view video</small></span></Link>}

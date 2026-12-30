@@ -2,6 +2,7 @@ import './globals.css'
 import Link from 'next/link'
 import { currentUser } from '@/lib/auth'
 import { signOut } from '@/lib/actions'
+import CreatorVerificationGate from '@/app/components/CreatorVerificationGate'
 
 export const metadata = { title: 'Reel Market', description: 'Creator video marketplace' }
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' as const }
@@ -16,6 +17,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   }
   return (
     <html lang="en"><body>
+      <CreatorVerificationGate role={me.role} identityStatus={me.identity_status}>
       <div className="shell">
         <aside className="sidebar">
           <Link href="/" className="brand">🎬 Reel Market</Link>
@@ -82,6 +84,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           </Link>
         </nav>
       </div>
+      </CreatorVerificationGate>
     </body></html>
   )
 }

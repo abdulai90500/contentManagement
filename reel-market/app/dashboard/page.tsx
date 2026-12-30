@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { q, commissionRate, pct } from '@/lib/db'
-import { requireRole } from '@/lib/auth'
+import { requireVerifiedCreator } from '@/lib/auth'
 import { requestWithdrawal } from '@/lib/actions'
 import { money as $ } from '@/lib/money'
 import { BarChart, HorizontalBars } from '@/app/components/Charts'
@@ -20,7 +20,7 @@ function last14DaysEarnings(txs: any[]) {
 }
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string; q?: string; uploaded?: string }> }) {
-  const me = await requireRole('creator')
+  const me = await requireVerifiedCreator()
   const { error, q: term = '', uploaded } = await searchParams
   const like = `%${term.trim()}%`
   const rate = pct(await commissionRate())

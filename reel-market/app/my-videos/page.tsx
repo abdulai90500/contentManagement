@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import { q } from '@/lib/db'
-import { requireRole } from '@/lib/auth'
+import { requireVerifiedCreator } from '@/lib/auth'
 import { deleteVideo } from '@/lib/actions'
 import { money as $ } from '@/lib/money'
 
 export default async function MyVideos({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
-  const me = await requireRole('creator')
+  const me = await requireVerifiedCreator()
   const { q: term = '', status = '' } = await searchParams
   const params: unknown[] = [me.id, `%${term.trim()}%`]
   let where = 'v.creator_id=$1 and v.title ilike $2'

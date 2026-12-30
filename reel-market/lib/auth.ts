@@ -53,3 +53,9 @@ export async function requireRole(...roles: User['role'][]) {
   if (!u || !roles.includes(u.role)) throw new Error('Forbidden')
   return u
 }
+
+export async function requireVerifiedCreator() {
+  const u = await requireRole('creator')
+  if (u.identity_status !== 'verified') throw new Error('Identity verification is required before you can use creator features')
+  return u
+}

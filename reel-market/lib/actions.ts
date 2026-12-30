@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { randomUUID, randomBytes, createHash } from 'crypto'
 import { headers } from 'next/headers'
 import { q } from './db'
-import { requireRole, hashPassword, verifyPassword, createSession, destroySession } from './auth'
+import { requireRole, requireVerifiedCreator, hashPassword, verifyPassword, createSession, destroySession } from './auth'
 import { saveFile } from './storage'
 import { charge, Provider } from './payments'
 
@@ -124,8 +124,27 @@ export async function signIn(f: FormData) {
 
 export async function signOut() { await destroySession(); redirect('/') }
 
-export async function createVideo(f: FormData) {
+export async function submitIdentityVerification(f: FormData) {
   const me = await requireRole('creator')
+  const nin = s(f, 'nin').toUpperCase().replace(/[\s-]/g, '')
+  const documentType = s(f, 'identity_document_type')
+  if (!/^[A-Z0-9]{8,20}$/.test(nin)) throw new Error('A valid NIN (8-20 letters/numbers) is required')
+  if (!['passport', 'national_id', 'drivers_license'].includes(documentType)) throw new Error('Choose a valid identity document')
+  const documentFile = await saveFile('identity_documents', f.get('identity_document'))
+  if (!documentFile) throw new Error('Identity document image is required')
+  await q(
+    `update users set nin=$1, identity_document_type=$2, identity_document_file=$3, identity_status='pending'
+     where id=$4 and role='creator'`,
+    [nin, documentType, documentFile, me.id]
+  )
+  await q('insert into audit_logs(admin_id,action,target) values ($1,$2,$3)', [me.id, 'identity_submitted', me.id])
+  revalidatePath('/verify')
+  revalidatePath('/profile')
+  redirect('/verify?submitted=1')
+}
+
+export async function createVideo(f: FormData) {
+  const me = await requireVerifiedCreator()
   if (me.identity_status !== 'verified') throw new Error('Your identity must be verified and approved by an admin before you can upload videos')
   let id: string
   try {
@@ -209,7 +228,7 @@ export async function refund(f: FormData) {
 }
 
 export async function requestWithdrawal(f: FormData) {
-  const me = await requireRole('creator')
+  const me = await requireVerifiedCreator()
   try { await q('select request_withdrawal($1,$2,$3,$4)', [me.id, Number(s(f, 'amount')), s(f, 'method'), s(f, 'account')]) }
   catch (e) { return fail('/dashboard', e) }
   revalidatePath('/dashboard')
@@ -285,6 +304,9 @@ export async function setCommissionRate(f: FormData) {
 
 export async function deleteVideo(f: FormData) {
   const me = await requireRole('creator', 'admin')
+  if (me.role === 'creator') {
+    if (me.identity_status !== 'verified') throw new Error('Identity verification is required')
+  }
   const id = s(f, 'id')
   const [v] = await q("delete from videos where id=$1 and (creator_id=$2 or $3='admin') returning title", [id, me.id, me.role])
   if (me.role === 'admin' && v) await q('insert into audit_logs(admin_id,action,target,details) values ($1,$2,$3,$4)', [me.id, 'video_deleted', id, v.title])
