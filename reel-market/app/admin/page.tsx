@@ -45,6 +45,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const gross = sum(ok, 'amount'), fee = sum(coms, 'amount')
   const day = (d: number) => sum(ok.filter(t => Date.now() - +new Date(t.created_at) < d * 864e5), 'amount')
   const pending = videos.filter(v => v.status === 'pending')
+  const pendingIdentity = users.filter(u => u.role === 'creator' && u.identity_status !== 'verified')
   return (<div>
     {added && <p style={{ color: '#6bffb0' }}>User created.</p>}
     {reset_link && <div className="card"><b>One-time password reset link (valid 1 hour). Send it to the user:</b><br /><input readOnly value={reset_link} /></div>}
@@ -52,6 +53,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <div className="stat">Users<b>{users.length}</b></div>
       <div className="stat">Creators / Viewers<b>{users.filter(u => u.role === 'creator').length} / {users.filter(u => u.role === 'viewer').length}</b></div>
       <div className="stat">Videos<b>{videos.length}</b></div>
+      <div className="stat">Pending identity checks<b>{pendingIdentity.length}</b></div>
       <div className="stat">Awaiting approval<b>{pending.length}</b></div>
       <div className="stat">Successful sales<b>{ok.length}</b></div>
       <div className="stat">Gross sales<b>{$(gross)}</b></div>
@@ -74,6 +76,33 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           { label: 'Viewers', value: users.filter(u => u.role === 'viewer').length, color: '#b388ff' },
         ]}
       />
+    </div>
+
+    <h3>Creator identity verification (required before first upload)</h3>
+    <div className="card">
+      {!pendingIdentity.length && <small>No identity verification requests are waiting.</small>}
+      {pendingIdentity.length > 0 && <table><tbody>
+        <tr><th>Creator</th><th>ID type</th><th>NIN</th><th>Document</th><th>Action</th></tr>
+        {pendingIdentity.map(u => <tr key={u.id}>
+          <td>{u.full_name}<small><br />@{u.username}</small></td>
+          <td>{u.identity_document_type?.replaceAll('_', ' ') || '-'}</td>
+          <td>{u.nin || '-'}</td>
+          <td>{u.identity_document_file ? <a href={`/api/identity/${u.id}`} target="_blank" rel="noreferrer">View ID card / passport / licence</a> : 'Not submitted'}</td>
+          <td>
+            {u.identity_document_file && <form action={setIdentityStatus} className="inline">
+              <input type="hidden" name="id" value={u.id} />
+              <input type="hidden" name="status" value="verified" />
+              <button>Verify &amp; approve</button>
+            </form>}
+            {' '}
+            {u.identity_status !== 'rejected' && <form action={setIdentityStatus} className="inline">
+              <input type="hidden" name="id" value={u.id} />
+              <input type="hidden" name="status" value="rejected" />
+              <button className="s">Reject</button>
+            </form>}
+          </td>
+        </tr>)}
+      </tbody></table>}
     </div>
 
     <h3>Videos (approve before they go public)</h3>
@@ -110,7 +139,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             {u.identity_status !== 'verified' && <form action={setIdentityStatus} className="inline" style={{ marginLeft: 6 }}>
               <input type="hidden" name="id" value={u.id} />
               <input type="hidden" name="status" value="verified" />
-              <button className="s">Approve identity</button>
+              <button className="s">Verify &amp; approve</button>
             </form>}
             {u.identity_status === 'verified' && <form action={setIdentityStatus} className="inline" style={{ marginLeft: 6 }}>
               <input type="hidden" name="id" value={u.id} />
