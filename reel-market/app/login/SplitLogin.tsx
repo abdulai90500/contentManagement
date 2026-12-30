@@ -24,7 +24,7 @@ export default function SplitLogin({ error, msg }: { error?: string; msg?: strin
             <span>Reel Market</span>
           </div>
           <h2>Welcome back</h2>
-          <p className="monime-form-subtitle">Log in to your Reel Market account</p>
+          <p className="monime-form-subtitle">Enter your Reel Market email and password</p>
           {error && <p className="err">{error}</p>}
           {msg && <p style={{ color: '#6bffb0' }}>{msg}</p>}
           <label>Email address</label>
@@ -33,7 +33,7 @@ export default function SplitLogin({ error, msg }: { error?: string; msg?: strin
             <label>Password</label>
             <a href="/forgot-password">Forgot password?</a>
           </div>
-          <PasswordInput name="password" placeholder="Enter your password" />
+          <PasswordInput name="password" placeholder="Enter your password" minLength={8} />
           <button className="monime-primary">Log in</button>
           <p className="monime-form-foot">
             Don&apos;t have an account? <a href="/register">Create account</a>

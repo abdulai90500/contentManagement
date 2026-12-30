@@ -4,7 +4,7 @@ import { currentUser } from '@/lib/auth'
 import { signOut } from '@/lib/actions'
 import CreatorVerificationGate from '@/app/components/CreatorVerificationGate'
 
-export const metadata = { title: 'Reel Market', description: 'Creator video marketplace' }
+export const metadata = { title: 'Reel Market', description: 'Reel Market creator video marketplace' }
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' as const }
 export const dynamic = 'force-dynamic'
 
