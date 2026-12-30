@@ -24,24 +24,11 @@ async function createUser(f: FormData, allowAdmin: boolean): Promise<string> {
   const role = isAdmin ? 'admin' : isCreator ? 'creator' : 'viewer'
   if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 8 || !name) throw new Error('Valid name, email and 8+ char password required')
   if (!/^[a-z0-9_]{3,30}$/.test(username)) throw new Error('Username must be 3-30 letters, numbers or underscores')
-  const nin = s(f, 'nin').toUpperCase().replace(/[\s-]/g, '')
-  if (isCreator && !validIdentityNumber(nin)) throw new Error('A valid identity number (6-200 letters/numbers) is required')
   const photo_file = await saveFile('avatars', f.get('photo'))
-  let identity_document_type: string | null = null
-  let identity_document_file: string | null = null
-  let identity_selfie_file: string | null = null
-  if (isCreator) {
-    identity_document_type = s(f, 'identity_document_type')
-    if (!['passport', 'national_id', 'drivers_license'].includes(identity_document_type)) throw new Error('Choose a valid identity document')
-    identity_document_file = await saveFile('identity_documents', f.get('identity_document'))
-    if (!identity_document_file) throw new Error('Identity document image is required')
-    identity_selfie_file = await saveFile('identity_selfies', f.get('identity_selfie'))
-    if (!identity_selfie_file) throw new Error('A selfie or clear face photo is required')
-  }
-  const identity_status = isCreator ? 'pending' : isAdmin ? 'verified' : 'unverified'
-  const [u] = await q(`insert into users(email,username,password_hash,full_name,role,creator_type,nin,photo_file,identity_status,identity_document_type,identity_document_file,identity_selfie_file)
-    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) on conflict do nothing returning id`,
-    [email, username, hashPassword(password), name, role, isCreator ? type : null, nin || null, photo_file, identity_status, identity_document_type, identity_document_file, identity_selfie_file])
+  const identity_status = isCreator ? 'unverified' : isAdmin ? 'verified' : 'unverified'
+  const [u] = await q(`insert into users(email,username,password_hash,full_name,role,creator_type,nin,photo_file,identity_status)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict do nothing returning id`,
+    [email, username, hashPassword(password), name, role, isCreator ? type : null, null, photo_file, identity_status])
   if (!u) throw new Error('Email, username or NIN already registered')
   if (role === 'creator') await q('insert into creator_balances(creator_id) values ($1) on conflict do nothing', [u.id])
   return u.id
@@ -56,7 +43,7 @@ export async function signUp(f: FormData) {
     id = await createUser(f, false)
     await createSession(id)
   } catch (e) { fail(back, e) }
-  redirect((CREATOR_TYPES as readonly string[]).includes(type) ? '/dashboard' : '/')
+  redirect((CREATOR_TYPES as readonly string[]).includes(type) ? '/verify' : '/')
 }
 
 export async function adminAddUser(f: FormData) {

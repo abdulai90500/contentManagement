@@ -17,8 +17,6 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
   const mismatch = pw2.length > 0 && pw !== pw2
-  const requiresVerification = type !== '' && type !== 'viewer'
-
   if (!type) {
     return (
       <div className="monime-auth monime-register">
@@ -128,25 +126,6 @@ export default function RegisterForm({ initialType, error }: { initialType?: str
         <PasswordInput name="password" placeholder="Password (8+ chars)" minLength={8} value={pw} onChange={setPw} />
         <PasswordInput name="confirm_password" placeholder="Confirm password" minLength={8} value={pw2} onChange={setPw2} />
         {mismatch && <p className="err" style={{ marginTop: 0 }}>Passwords do not match.</p>}
-        {requiresVerification && (
-          <>
-            <input name="nin" placeholder="Identity number (letters and/or numbers)" minLength={6} maxLength={200} pattern="[A-Za-z0-9]{6,200}" required />
-            <select name="identity_document_type" required>
-              <option value="">Choose identity document</option>
-              <option value="passport">Passport</option>
-              <option value="national_id">National ID</option>
-              <option value="drivers_license">Driver's licence</option>
-            </select>
-            <label style={{ display: 'block', marginTop: 10, fontSize: 13 }}>Upload identity document</label>
-            <input name="identity_document" type="file" accept="image/*" required />
-            <label style={{ display: 'block', marginTop: 10, fontSize: 13 }}>Take or upload a selfie</label>
-            <input name="identity_selfie" type="file" accept="image/*" capture="user" required />
-            <small>Creator verification is reviewed and approved by an admin before video uploads are allowed.</small>
-          </>
-        )}
-        <label style={{ display: 'block', marginTop: 10, fontSize: 13 }}>Upload photo</label>
-        <input name="photo" type="file" accept="image/*" />
-
         <button style={{ marginTop: 12, width: '100%', borderRadius: 14, padding: '12px 16px', fontWeight: 600 }} disabled={mismatch}>
           Create account
         </button>
