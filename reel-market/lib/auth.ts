@@ -2,7 +2,7 @@ import { scryptSync, randomBytes, timingSafeEqual, createHmac } from 'crypto'
 import { cookies } from 'next/headers'
 import { q } from './db'
 
-export type User = { id: string; email: string; username?: string | null; full_name: string; photo_file?: string | null; role: 'admin' | 'creator' | 'viewer'; creator_type?: string | null; status: string; identity_status?: 'unverified' | 'pending' | 'verified' | 'rejected'; identity_selfie_file?: string | null }
+export type User = { id: string; email: string; username?: string | null; full_name: string; photo_file?: string | null; role: 'admin' | 'creator' | 'viewer'; creator_type?: string | null; status: string; identity_status?: 'unverified' | 'pending' | 'verified' | 'rejected' }
 
 const COOKIE = 'rm_session'
 const MAX_AGE = 60 * 60 * 24 * 7
@@ -44,7 +44,7 @@ export async function currentUser(): Promise<User | null> {
   if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null
   const [id, exp] = payload.split('.')
   if (!id || !Number.isFinite(Number(exp)) || Number(exp) < Date.now() / 1000) return null
-  const rows = await q<User>('select id,email,username,full_name,photo_file,role,creator_type,status,identity_status,identity_selfie_file from users where id=$1', [id])
+  const rows = await q<User>('select id,email,username,full_name,photo_file,role,creator_type,status,identity_status from users where id=$1', [id])
   return rows[0]?.status === 'active' ? rows[0] : null
 }
 
